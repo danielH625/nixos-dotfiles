@@ -98,7 +98,7 @@ QtObject {
         // 42 px is the FLOOR, not the height. It was hard-coded, and the font
         // picker —seven options in a 270 px Flow— wraps onto three lines: those
         // lines spilled out of the row and were painted ON TOP of the setting
-        // below and the card's border (the "Tamaño de la hora" (clock size)
+        // below and the card's border (the "Clock size"
         // slider ended up struck through by the pills). A control that grows
         // has to push the row, not spill out of it.
         Layout.preferredHeight: Math.max(42, inner.implicitHeight + 14)
@@ -316,8 +316,8 @@ QtObject {
                     //
                     // This used to be plain `(to - from) / 40`, and on two of
                     // the twelve sliders it gave less than their onMoved can
-                    // store: "Separación del borde" (edge gap, 0-14) came out at
-                    // 0.35 and "Tamaño de la hora" (clock size, 12-24) at 0.30,
+                    // store: "Edge gap" (0-14) came out at
+                    // 0.35 and "Clock size" (12-24) at 0.30,
                     // and both round to an integer. Math.round(v + 0.35)
                     // returns the SAME integer, so Config did not change, the
                     // binding gave back the previous value and the next turn

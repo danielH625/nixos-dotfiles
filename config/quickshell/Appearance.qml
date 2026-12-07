@@ -27,9 +27,9 @@ Singleton {
 
     readonly property real clockNudgeRatio: {
         var r = clockMetrics.tightBoundingRect("0123456789:");
-        var centroDigitos = r.y + r.height / 2;                        // < 0: above the baseline
-        var centroCaja = (clockMetrics.descent - clockMetrics.ascent) / 2;
-        return (centroCaja - centroDigitos) / 100;
+        var digitCenter = r.y + r.height / 2;                        // < 0: above the baseline
+        var boxCenter = (clockMetrics.descent - clockMetrics.ascent) / 2;
+        return (boxCenter - digitCenter) / 100;
     }
 
     function clockNudge(base) {
@@ -59,8 +59,8 @@ Singleton {
                 return Math.round(a[1] + (b[1] - a[1]) * (px - a[0]) / (b[0] - a[0]));
             }
         }
-        const ult = t[t.length - 1];
-        return Math.round(px * ult[1] / ult[0]);
+        const lastEntry = t[t.length - 1];
+        return Math.round(px * lastEntry[1] / lastEntry[0]);
     }
 
     readonly property int wRegular: Font.Normal

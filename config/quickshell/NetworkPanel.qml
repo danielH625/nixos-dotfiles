@@ -28,6 +28,17 @@ Item {
         else { root.askingFor = ""; root.errorFor = ""; }
     }
 
+    function moveSelection(delta) {
+        if (!list.count) return;
+        root.askingFor = "";
+        root.errorFor = "";
+        keys.forceActiveFocus();
+        list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta));
+        list.positionViewAtIndex(list.currentIndex, ListView.Contain);
+    }
+
+    onAskingForChanged: if (askingFor === "" && active) keys.forceActiveFocus()
+
     MouseArea { anchors.fill: parent }
 
     // Without this the panel was a mousetrap: the layer grabs the keyboard
@@ -43,8 +54,16 @@ Item {
             else ShellState.closePanel();
             e.accepted = true;
         }
-        Keys.onDownPressed: if (list.count > 0) list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
-        Keys.onUpPressed: if (list.count > 0) list.currentIndex = Math.max(0, list.currentIndex - 1)
+        Keys.onDownPressed: root.moveSelection(1)
+        Keys.onUpPressed: root.moveSelection(-1)
+        Keys.onPressed: function(e) {
+            if (!(e.modifiers & Qt.ControlModifier)) return;
+            if (e.key === Qt.Key_J || e.key === Qt.Key_N) {
+                root.moveSelection(1); e.accepted = true;
+            } else if (e.key === Qt.Key_K || e.key === Qt.Key_P) {
+                root.moveSelection(-1); e.accepted = true;
+            }
+        }
         Keys.onReturnPressed: list.activateCurrent()
         Keys.onEnterPressed: list.activateCurrent()
     }
@@ -66,17 +85,17 @@ Item {
             ColumnLayout {
                 spacing: 0
                 Text {
-                    text: I18n.tr("Red")
+                    text: "Network"
                     color: Colors.label
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsM; font.weight: Font.DemiBold
                 }
                 Text {
-                    // "Wi-Fi apagado" (Wi-Fi off) only when there is a radio to TURN ON.
+                    // "Wi-Fi off" only when there is a radio to TURN ON.
                     // On a machine with no adapter that phrase invites you to look for
                     // the switch that fixes it, and there is none.
-                    text: ShellState.wiredDev ? I18n.tr("Cable conectado")
+                    text: ShellState.wiredDev ? "Cable connected"
                         : ShellState.wifiNet ? ShellState.wifiNet.name
-                        : (ShellState.wifiOn || !ShellState.hasWifi) ? I18n.tr("Sin conexión") : I18n.tr("Wi-Fi apagado")
+                        : (ShellState.wifiOn || !ShellState.hasWifi) ? "Not connected" : "Wi-Fi off"
                     color: Colors.label2
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                 }
@@ -106,6 +125,59 @@ Item {
         }
 
         Rectangle { Layout.fillWidth: true; height: 1; color: Colors.hairline }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: vpnText.implicitHeight + 20
+            radius: 10
+            color: Colors.fill3
+            ColumnLayout {
+                id: vpnText
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+                spacing: 4
+                Text {
+                    Layout.fillWidth: true
+                    text: ProtonVpn.heading
+                    color: ProtonVpn.connected ? Colors.blue : Colors.label2
+                    font.family: Appearance.fontUI
+                    font.pixelSize: Appearance.fsS
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: ProtonVpn.details
+                    color: Colors.label2
+                    font.family: Appearance.fontUI
+                    font.pixelSize: Appearance.fsXS
+                    wrapMode: Text.Wrap
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: ProtonVpn.busy || ProtonVpn.actionMessage.length > 0
+                    text: ProtonVpn.busy
+                        ? (ProtonVpn.actionName === "connect" ? "Connecting…" : "Disconnecting…")
+                        : ProtonVpn.actionMessage
+                    color: Colors.label2
+                    font.family: Appearance.fontUI
+                    font.pixelSize: Appearance.fsXS
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    spacing: 8
+                    SettingsControls.Btn_ {
+                        text: ProtonVpn.connected ? "Disconnect" : "Connect"
+                        enabled: !ProtonVpn.busy && ProtonVpn.status.state !== "unknown"
+                        onClicked: ProtonVpn.runAction(ProtonVpn.connected ? "disconnect" : "connect")
+                    }
+                    SettingsControls.Btn_ {
+                        text: "Refresh"
+                        enabled: !ProtonVpn.busy
+                        onClicked: ProtonVpn.refresh()
+                    }
+                }
+            }
+        }
 
         // ─────────────── network list ───────────────
         ListView {
@@ -206,11 +278,11 @@ Item {
                                 Layout.fillWidth: true
                                 visible: text.length > 0
                                 text: root.errorFor === netRow.ssid
-                                    ? (netRow.enterprise ? I18n.tr("Revisa el perfil empresarial") : I18n.tr("Contraseña incorrecta"))
-                                    : netRow.modelData.stateChanging ? I18n.tr("Conectando…")
-                                    : netRow.modelData.connected ? (netRow.enterprise ? I18n.tr("Conectado · Empresa") : I18n.tr("Conectado"))
-                                    : netRow.modelData.known ? (netRow.enterprise ? I18n.tr("Empresa · Guardada") : I18n.tr("Guardada"))
-                                    : netRow.enterprise ? I18n.tr("Empresa · EAP") : ""
+                                    ? (netRow.enterprise ? "Check the enterprise profile" : "Wrong password")
+                                    : netRow.modelData.stateChanging ? "Connecting…"
+                                    : netRow.modelData.connected ? (netRow.enterprise ? "Connected · Enterprise" : "Connected")
+                                    : netRow.modelData.known ? (netRow.enterprise ? "Enterprise · Saved" : "Saved")
+                                    : netRow.enterprise ? "Enterprise · EAP" : ""
                                 color: root.errorFor === netRow.ssid ? Colors.crit
                                      : netRow.modelData.connected ? Colors.accentInk : Colors.label2
                                 elide: Text.ElideRight
@@ -278,7 +350,7 @@ Item {
                                 id: pskField
                                 anchors { fill: parent; leftMargin: 11; rightMargin: 11 }
                                 echoMode: TextInput.Password
-                                placeholderText: I18n.tr("Contraseña")
+                                placeholderText: "Password"
                                 color: Colors.label
                                 placeholderTextColor: Colors.label4
                                 selectionColor: Colors.accent
@@ -301,7 +373,7 @@ Item {
                             Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutQuad } }
                             Text {
                                 anchors.centerIn: parent
-                                text: I18n.tr("Conectar")
+                                text: "Connect"
                                 // On hover the fill is the full accent, so the ink is
                                 // decided by inkOn(accent) and not by a fixed black.
                                 color: okMa.containsMouse ? Colors.accentText : Colors.label
@@ -350,9 +422,9 @@ Item {
             Layout.fillHeight: true
             visible: !ShellState.wifiOn || ShellState.wifiNetworks.length === 0
             // With no adapter the list is empty FOREVER, so saying
-            // "Buscando redes…" (searching for networks) would be a wait that never ends.
-            text: !ShellState.hasWifi ? (ShellState.wiredDev ? I18n.tr("Este equipo va por cable") : I18n.tr("Este equipo no tiene Wi-Fi"))
-                : !ShellState.wifiOn ? I18n.tr("Wi-Fi apagado") : I18n.tr("Buscando redes…")
+            // "Searching for networks…" would be a wait that never ends.
+            text: !ShellState.hasWifi ? (ShellState.wiredDev ? "This computer uses a cable" : "This computer has no Wi-Fi")
+                : !ShellState.wifiOn ? "Wi-Fi off" : "Looking for networks…"
             color: Colors.label3
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

@@ -2,6 +2,7 @@
 import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -110,29 +111,29 @@ Item {
                 }
 
                 Toggle {
-                    icon: ShellState.netIcon; label: I18n.tr("Red"); idx: 0
+                    icon: ShellState.netIcon; label: "Network"; idx: 0
                     on: ShellState.online
                     panel: "network"
                 }
                 Toggle {
                     visible: ShellState.btAdapter !== null
-                    icon: ShellState.btIcon; label: I18n.tr("Bluetooth"); idx: 1
+                    icon: ShellState.btIcon; label: "Bluetooth"; idx: 1
                     on: ShellState.btOn
                     panel: "bluetooth"
                 }
                 Toggle {
-                    icon: ShellState.dnd ? "󰂛" : "󰂚"; label: I18n.tr("No molestar"); idx: 2
+                    icon: ShellState.dnd ? "󰂛" : "󰂚"; label: "Do not disturb"; idx: 2
                     on: ShellState.dnd
                     onActivated: ShellState.dnd = !ShellState.dnd
                 }
                 Toggle {
-                    icon: Icons.coffee; label: I18n.tr("Cafeína"); idx: 3
+                    icon: Icons.coffee; label: "Caffeine"; idx: 3
                     on: ShellState.caffeine
                     onActivated: ShellState.caffeine = !ShellState.caffeine
                 }
 
                 Toggle {
-                    icon: Icons.calendar; label: I18n.tr("Calendario"); idx: 7
+                    icon: Icons.calendar; label: "Calendar"; idx: 7
                     on: false
                     panel: "calendar"
                 }
@@ -168,13 +169,13 @@ Item {
                             Layout.fillWidth: true
                             spacing: 0
                             Text {
-                                text: I18n.tr("Tu máquina")
+                                text: "Your computer"
                                 color: performanceMa.containsMouse ? Colors.accentInk : Colors.label
                                 font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
                                 font.weight: Font.DemiBold
                             }
                             Text {
-                                text: I18n.tr("CPU {0}%  ·  RAM {1}%  ·  SSD {2}%",
+                                text: EnglishText.format("CPU {0}%  ·  RAM {1}%  ·  SSD {2}%",
                                               ShellState.cpu, ShellState.mem, ShellState.disk)
                                 color: Colors.label3
                                 font.family: Appearance.fontUI; font.pixelSize: 8
@@ -211,7 +212,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
                 Text {
-                    text: I18n.tr("Notificaciones")
+                    text: "Notifications"
                     color: Colors.label
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsS; font.weight: Font.DemiBold
                 }
@@ -271,7 +272,7 @@ Item {
                 }
                 Text {
                     visible: ShellState.notifCount > 0
-                    text: I18n.tr("Limpiar")
+                    text: "Clear"
                     color: clearMa.containsMouse ? Colors.accentInk : Colors.label3
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                     Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutQuad } }
@@ -307,15 +308,15 @@ Item {
                         const y = my + notifList.contentY;
                         const i = notifList.indexAt(notifList.width / 2, y);
                         notifList.hoverIdx = i;
-                        const fila = i >= 0 ? notifList.itemAtIndex(i) : null;
-                        const equis = fila ? fila.closeItem : null;
-                        if (!equis) {
+                        const notificationRow = i >= 0 ? notifList.itemAtIndex(i) : null;
+                        const closeTarget = notificationRow ? notificationRow.closeItem : null;
+                        if (!closeTarget) {
                             notifList.overClose = false;
                             return;
                         }
-                        const p = equis.mapToItem(fila, 0, 0);
-                        notifList.overClose = mx >= p.x - 6 && mx <= p.x + equis.width + 6
-                            && (y - fila.y) >= p.y - 6 && (y - fila.y) <= p.y + equis.height + 6;
+                        const p = closeTarget.mapToItem(notificationRow, 0, 0);
+                        notifList.overClose = mx >= p.x - 6 && mx <= p.x + closeTarget.width + 6
+                            && (y - notificationRow.y) >= p.y - 6 && (y - notificationRow.y) <= p.y + closeTarget.height + 6;
                     }
 
                     function retrack() {
@@ -336,7 +337,7 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property bool hovered: notifList.hoverIdx === nrow.index
-                        readonly property Item closeItem: equis
+                        readonly property Item closeItem: closeTarget
 
                         width: notifList.width
                         height: ncol.implicitHeight + 20
@@ -394,7 +395,7 @@ Item {
                             }
 
                             Text {
-                                id: equis
+                                id: closeTarget
                                 Layout.alignment: Qt.AlignTop
                                 opacity: nrow.hovered ? 1 : 0
                                 text: "󰅖"
@@ -433,7 +434,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: ShellState.notifCount === 0
-                text: I18n.tr("Sin notificaciones")
+                text: "No notifications"
                 color: Colors.label3
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

@@ -15,7 +15,7 @@ threads=$(getconf _NPROCESSORS_ONLN 2>/dev/null); [ -z "$threads" ] && threads=1
 # which belong to this Intel. An AMD publishes neither: its sensor is called
 # k10temp (or zenpower on boards with the separate module) and lives in hwmon,
 # not in thermal_zone. Without this fallback, on any machine other than this
-# laptop the temperature card in the performance panel said "Sin lectura"
+# laptop the temperature card in the performance panel said "No reading"
 # (no reading) forever and the graph drew nothing.
 hwtemp=""
 for hw in /sys/class/hwmon/hwmon*; do

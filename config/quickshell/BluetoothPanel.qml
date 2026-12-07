@@ -6,6 +6,7 @@
 import Quickshell
 import Quickshell.Bluetooth
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -44,17 +45,17 @@ Item {
             ColumnLayout {
                 spacing: 0
                 Text {
-                    text: I18n.tr("Bluetooth")
+                    text: "Bluetooth"
                     color: Colors.label
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsM; font.weight: Font.DemiBold
                 }
                 Text {
-                    text: !root.adapter ? I18n.tr("Sin adaptador")
-                        : ShellState.btBlocked ? I18n.tr("Bloqueado por rfkill")
-                        : !ShellState.btOn ? I18n.tr("Apagado")
+                    text: !root.adapter ? "No adapter"
+                        : ShellState.btBlocked ? "Blocked by rfkill"
+                        : !ShellState.btOn ? "Off"
                         : ShellState.btConnected > 0
                             ? ShellState.btLabel(ShellState.btPaired[0])
-                            : I18n.tr("Sin conexión")
+                            : "Not connected"
                     color: Colors.label2; elide: Text.ElideRight
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                 }
@@ -103,7 +104,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.topMargin: 4
                     visible: ShellState.btPaired.length > 0
-                    text: I18n.tr("Mis dispositivos")
+                    text: "My Devices"
                     color: Colors.accentInk
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
                     font.weight: Font.DemiBold
@@ -126,7 +127,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.topMargin: 10
                     visible: ShellState.btOn && ShellState.btNearby.length > 0
-                    text: I18n.tr("Disponibles")
+                    text: "Available"
                     color: Colors.accentInk
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
                     font.weight: Font.DemiBold
@@ -145,12 +146,12 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !ShellState.btOn || (ShellState.btPaired.length === 0 && ShellState.btNearby.length === 0)
-            text: !root.adapter ? I18n.tr("No hay adaptador bluetooth")
+            text: !root.adapter ? "No bluetooth adapter"
                 : ShellState.btBlocked
-                    ? I18n.tr("El adaptador está bloqueado por rfkill.")
-                        + "\n" + I18n.tr("Desbloquéalo con:  rfkill unblock bluetooth")
-                : !ShellState.btOn ? I18n.tr("Bluetooth apagado")
-                : I18n.tr("Buscando dispositivos…")
+                    ? "The adapter is blocked by rfkill."
+                        + "\n" + "Unblock it with:  rfkill unblock bluetooth"
+                : !ShellState.btOn ? "Bluetooth off"
+                : "Looking for devices…"
             color: Colors.label3
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -194,12 +195,12 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     visible: text.length > 0
-                    text: dev.modelData.pairing ? I18n.tr("Emparejando…")
+                    text: dev.modelData.pairing ? "Pairing…"
                         : dev.modelData.connected
                             ? (dev.modelData.batteryAvailable
-                                ? I18n.tr("Conectado · {0} %", Math.round(dev.modelData.battery * 100))
-                                : I18n.tr("Conectado"))
-                        : (dev.modelData.paired || dev.modelData.bonded) ? I18n.tr("Emparejado") : ""
+                                ? EnglishText.format("Connected · {0} %", Math.round(dev.modelData.battery * 100))
+                                : "Connected")
+                        : (dev.modelData.paired || dev.modelData.bonded) ? "Paired" : ""
                     color: dev.modelData.connected ? Colors.accentInk : Colors.label2
                     elide: Text.ElideRight
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS

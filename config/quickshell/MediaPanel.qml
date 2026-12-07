@@ -65,7 +65,7 @@ Item {
                 // fallback was already written.
                 source: (ShellState.player && ShellState.player.trackArtUrl)
                     ? ShellState.player.trackArtUrl
-                    : ShellState.hayUltimo ? ShellState.ultimoArte : ""
+                    : ShellState.hasLastTrack ? ShellState.lastTrackArt : ""
                 sourceSize.width: 292
                 sourceSize.height: 292
                 fillMode: Image.PreserveAspectCrop
@@ -93,7 +93,7 @@ Item {
                 visible: coverImage.status === Image.Ready
                 // Dimmed when it is a memory and not what is playing: the same
                 // distinction the halo and the circle's border already make.
-                opacity: ShellState.hayUltimo ? 0.45 : 1
+                opacity: ShellState.hasLastTrack ? 0.45 : 1
                 Behavior on opacity { NumberAnimation { duration: Appearance.mIn; easing.type: Easing.OutCubic } }
                 antialiasing: true
                 maskEnabled: true
@@ -124,8 +124,8 @@ Item {
             // stopped player, and the button below would look like a broken play.
             Text {
                 Layout.fillWidth: true
-                visible: ShellState.hayUltimo
-                text: I18n.tr("Lo último que sonó")
+                visible: ShellState.hasLastTrack
+                text: "Last played"
                 color: Colors.label3
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Appearance.fontUI
@@ -135,9 +135,9 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: ShellState.player
-                    ? (ShellState.player.trackTitle || I18n.tr("Sin reproducción"))
-                    : ShellState.hayUltimo ? ShellState.ultimoTitulo
-                    : I18n.tr("Sin reproducción")
+                    ? (ShellState.player.trackTitle || "Nothing playing")
+                    : ShellState.hasLastTrack ? ShellState.lastTrackTitle
+                    : "Nothing playing"
                 color: Colors.label
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
@@ -152,7 +152,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: ShellState.player ? (ShellState.player.trackArtist || "")
-                    : ShellState.hayUltimo ? ShellState.ultimoArtista : ""
+                    : ShellState.hasLastTrack ? ShellState.lastTrackArtist : ""
                 color: Colors.label2
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
@@ -194,10 +194,10 @@ Item {
                     // The grip grows 7 px on each side so that a 4 px rail can be
                     // clicked without aiming. That is fine; what was wrong was
                     // measuring the click against THAT grip.
-                    readonly property int agarre: 7
+                    readonly property int hitPadding: 7
 
                     anchors.fill: parent
-                    anchors.margins: -agarre
+                    anchors.margins: -hitPadding
                     cursorShape: Qt.PointingHandCursor
                     onClicked: function (m) {
                         if (!ShellState.player || ShellState.len <= 0)
@@ -214,7 +214,7 @@ Item {
                         // against the rail and clamped, which is what
                         // MediaControls.qml:145-150 already got right by having no
                         // margins.
-                        const f = Math.max(0, Math.min(1, (m.x - agarre) / seek.width));
+                        const f = Math.max(0, Math.min(1, (m.x - hitPadding) / seek.width));
                         ShellState.player.position = f * ShellState.len;
                     }
                 }
@@ -259,7 +259,7 @@ Item {
                     // does do something -- it reopens the app that was playing --
                     // as long as we know which one it was.
                     readonly property bool util: ShellState.player !== null
-                        || (transport.index === 1 && ShellState.ultimaApp !== null)
+                        || (transport.index === 1 && ShellState.lastMediaApp !== null)
                     opacity: transport.util ? 1 : 0.3
                     Behavior on opacity { NumberAnimation { duration: Appearance.mIn } }
 
@@ -299,8 +299,8 @@ Item {
                             // is what you want when you press it: back to the
                             // music.
                             if (!ShellState.player) {
-                                if (transport.index === 1 && ShellState.ultimaApp)
-                                    ShellState.launchApp(ShellState.ultimaApp);
+                                if (transport.index === 1 && ShellState.lastMediaApp)
+                                    ShellState.launchApp(ShellState.lastMediaApp);
                                 return;
                             }
                             if (transport.index === 0) ShellState.player.previous();

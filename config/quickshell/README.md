@@ -11,20 +11,24 @@ Removed the disabled GitHub, Pokémon/evolution, weather, Arch update, night-lig
 reading-mode, remote-mode and prompt-theme code. Removed obsolete compositor
 rounding/motion-blur configuration, and inactive launcher actions. Right-clicking
 the workspace indicator now opens the existing overview rather than a retired
-side switcher. The settings window title remains `Ajustes` for rule compatibility.
+side switcher. The settings window title is now `Settings`. Update any Hyprland title-based rule to match it.
 The internal JSON key `showArch` is retained to preserve the Nix-logo visibility
 preference; the icon itself is named `Icons.nixos`.
 
 Preserved colors, media/Cava, battery behavior, notifications, brightness tracking,
 Bluetooth, calendar, overview, shortcuts, profiles and the wallpaper picker.
-Language support is retained; unused dictionary entries were pruned.
+The shell is English-only. The language selector and translation dictionaries are removed.
 
 Settings: ~/.config/quickshell-settings.json
 Launcher history: ~/.config/quickshell-launch-history.json
-The update script copies the old pocket-test files if the new files do not exist;
-it retains originals and backs up the shell before writing. Use the script before
-running this version to preserve preferences. A direct extraction without migration
-would load defaults. Existing neutral-name files always take precedence.
+
+Extract the archive outside the installed shell and run:
+    python3 apply-update.py
+
+The updater backs up the installed shell, follows the existing Home Manager
+directory symlink, copies this version and removes the obsolete translation files.
+It preserves preferences and migrates last-played media history to last-track.json.
+It does not modify Hyprland rules or the separate lockscreen.
 
 ## Wallpaper and monitors
 
@@ -49,3 +53,19 @@ has not been visually exercised on the user's machine. Test Settings, launcher,
 workspace overview, notifications, media, brightness and wallpapers after replacing.
 No Hyprland config or Nix configuration is included or changed by the updater.
 See NOTICE.md and LICENSE for attribution.
+
+
+## English-only update
+
+Replace the shell files with this version, then remove the three obsolete files:
+I18n.qml, translations-en.js and translations-pt.js. EnglishText.js only substitutes
+values into labels; it does not translate text or select languages.
+
+Keep your existing quickshell-settings.json. All remaining preference names and
+defaults are unchanged. An old language field is no longer read by the shell.
+The locale remains en_GB, matching the previous English mode; the system locale
+and other applications are not changed.
+
+The Settings window title is now Settings. If your Hyprland floating/size rule
+matches the old title, change that match to ^Settings$ and reload Hyprland.
+The shell's own focus command has been updated to the same title.

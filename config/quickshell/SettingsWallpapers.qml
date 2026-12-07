@@ -19,11 +19,30 @@ ColumnLayout {
     property string pending: ""
     property string message: ""
 
+    // Browsing never applies a wallpaper until Enter or a click.
+    function browse(dx, dy) {
+        if (!files.count) return;
+        let index = Math.max(0, grid.currentIndex);
+        if (dy !== 0)
+            index = Math.max(0, Math.min(files.count - 1, index + dy * grid.columns));
+        else
+            index = Math.max(0, Math.min(files.count - 1, index + dx));
+        grid.currentIndex = index;
+        grid.forceActiveFocus();
+        grid.positionViewAtIndex(index, GridView.Contain);
+    }
+
+    Shortcut { sequence: "Ctrl+H"; enabled: root.visible; onActivated: root.browse(-1, 0) }
+    Shortcut { sequence: "Ctrl+L"; enabled: root.visible; onActivated: root.browse(1, 0) }
+    Shortcut { sequence: "Ctrl+J"; enabled: root.visible; onActivated: root.browse(0, 1) }
+    Shortcut { sequence: "Ctrl+K"; enabled: root.visible; onActivated: root.browse(0, -1) }
+
     spacing: 10
 
     onVisibleChanged: {
         if (visible && !readSelection.running)
             readSelection.running = true;
+        if (visible) Qt.callLater(function() { grid.forceActiveFocus(); });
     }
 
     FolderListModel {
@@ -43,7 +62,14 @@ ColumnLayout {
         command: ["readlink", "--", root.savedLink]
 
         stdout: StdioCollector {
-            onStreamFinished: root.selected = text.trim()
+            onStreamFinished: {
+                root.selected = text.trim();
+                const index = root.selectedIndex();
+                if (index >= 0) {
+                    grid.currentIndex = index;
+                    grid.positionViewAtIndex(index, GridView.Contain);
+                }
+            }
         }
     }
 
@@ -134,7 +160,7 @@ ColumnLayout {
 
     SettingsControls.Note_ {
         text: "Choose an image from ~/.config/wallpaper/. "
-            + "The selection is remembered for your next login."
+            + "The selection is remembered for your next login. Ctrl+H/J/K/L to browse; Enter to apply."
     }
 
     RowLayout {
@@ -184,6 +210,19 @@ ColumnLayout {
         // Release thumbnail delegates while this page is hidden.
         model: root.visible ? files : null
 
+        focus: true
+        keyNavigationEnabled: false
+        function activateCurrent() {
+            if (currentIndex >= 0 && currentIndex < files.count)
+                root.choose(files.get(currentIndex, "filePath"));
+        }
+        Keys.onReturnPressed: activateCurrent()
+        Keys.onEnterPressed: activateCurrent()
+        Keys.onLeftPressed: root.browse(-1, 0)
+        Keys.onRightPressed: root.browse(1, 0)
+        Keys.onDownPressed: root.browse(0, 1)
+        Keys.onUpPressed: root.browse(0, -1)
+
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {
@@ -192,6 +231,7 @@ ColumnLayout {
 
         delegate: Item {
             id: tile
+            required property int index
             required property string fileName
             required property string filePath
             required property url fileUrl
@@ -204,8 +244,8 @@ ColumnLayout {
                 anchors.margins: 4
                 radius: 8
                 color: Colors.surface1
-                border.width: root.selected === tile.filePath ? 2 : 1
-                border.color: root.selected === tile.filePath
+                border.width: grid.currentIndex === tile.index ? 3 : 1
+                border.color: grid.currentIndex === tile.index
                     ? Colors.accent : Colors.hairline
 
                 Image {
@@ -243,7 +283,11 @@ ColumnLayout {
                     anchors.fill: parent
                     enabled: !apply.running
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.choose(tile.filePath)
+                    onClicked: {
+                        grid.currentIndex = tile.index;
+                        grid.forceActiveFocus();
+                        root.choose(tile.filePath);
+                    }
                 }
             }
         }

@@ -15,12 +15,12 @@ Singleton {
         PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver" :
         PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
     readonly property var ids: ["power-saver", "balanced", "performance"]
-    readonly property var labels: [I18n.tr("Ahorro"), I18n.tr("Equilibrado"), I18n.tr("Rendimiento")]
+    readonly property var labels: ["Power saver", "Balanced", "Performance"]
 
     function valid(value) { return root.ids.indexOf(value) >= 0; }
     function label(value) {
         const i = root.ids.indexOf(value);
-        return i >= 0 ? root.labels[i] : I18n.tr("No disponible");
+        return i >= 0 ? root.labels[i] : "Unavailable";
     }
     function choose(battery, label) {  }
     function apply() {  }
@@ -75,7 +75,7 @@ Singleton {
         stderr: StdioCollector {}
         onExited: function(code) {
             if (code !== 0) {
-                root.error = I18n.tr("No se pudo cambiar el perfil. Pulsa Reintentar.");
+                root.error = "Could not change the profile. Press Retry.";
                 console.warn("TLP profile change failed:", stderr.text.trim());
             }
         }

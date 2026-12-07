@@ -10,13 +10,14 @@
 import Quickshell
 import Quickshell.Bluetooth
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 
 Flickable {
     id: root
 
-    property string note: I18n.tr("Solo busca dispositivos mientras esta sección está abierta.")
+    property string note: "It only looks for devices while this section is open."
     readonly property int matchCount: cAdapter.visibleRows + cPaired.visibleRows + cNearby.visibleRows
 
     contentHeight: col.implicitHeight + 34
@@ -43,14 +44,14 @@ Flickable {
 
         SettingsControls.Card_ {
             id: cAdapter
-            title: I18n.tr("Adaptador")
+            title: "Adapter"
 
             SettingsControls.Row_ {
-                label: I18n.tr("Bluetooth")
+                label: "Bluetooth"
                 active: !root.blocked && root.adapter !== null
                 hint: root.blocked
-                    ? I18n.tr("No se puede encender: la radio está bloqueada por rfkill (soft-block). Desbloquéala abajo.")
-                    : I18n.tr("Enciende o apaga el adaptador.")
+                    ? "It cannot be switched on: the radio is blocked by rfkill (soft-block). Unblock it below."
+                    : "Switches the adapter on and off."
                 SettingsControls.Switch_ {
                     checked: root.on_
                     live: !root.blocked && root.adapter !== null
@@ -60,8 +61,8 @@ Flickable {
 
             SettingsControls.Action_ {
                 shown: root.blocked
-                label: I18n.tr("Desbloquear la radio")
-                hint: I18n.tr("Ejecuta «rfkill unblock bluetooth». Suele estar bloqueada a propósito para ahorrar batería.")
+                label: "Unblock the radio"
+                hint: "Runs “rfkill unblock bluetooth”. It is usually blocked on purpose to save battery."
                 icon: "󰂲"
                 value: "rfkill"
                 onTriggered: Quickshell.execDetached(["rfkill", "unblock", "bluetooth"])
@@ -71,7 +72,7 @@ Flickable {
         SettingsControls.Note_ {
             Layout.topMargin: 4
             visible: !root.adapter
-            text: I18n.tr("No hay ningún adaptador bluetooth en este equipo.")
+            text: "There is no bluetooth adapter on this machine."
         }
 
         // This state has to be explained without hovering: a switch that is
@@ -79,12 +80,12 @@ Flickable {
         SettingsControls.Note_ {
             Layout.topMargin: 4
             visible: root.blocked
-            text: I18n.tr("La radio está bloqueada por rfkill (soft-block), así que Bluez ignora el interruptor. Suele estar así a propósito para ahorrar batería.")
+            text: "The radio is blocked by rfkill (soft-block), so Bluez ignores the switch. It is usually left like this on purpose to save battery."
         }
 
         SettingsControls.Card_ {
             id: cPaired
-            title: I18n.tr("Mis dispositivos")
+            title: "My Devices"
 
             Repeater {
                 // Same as in BluetoothPanel: this section also asks for discovery
@@ -107,7 +108,7 @@ Flickable {
 
         SettingsControls.Card_ {
             id: cNearby
-            title: I18n.tr("Disponibles")
+            title: "Available"
 
             Repeater {
                 model: ScriptModel {
@@ -125,8 +126,8 @@ Flickable {
             visible: ShellState.settingsQuery.length === 0
                 && root.on_ && ShellState.btNearby.length === 0
             icon: "󰂯"
-            title: I18n.tr("Buscando dispositivos")
-            body: I18n.tr("Pon el equipo cerca y activa su modo de emparejamiento. Aparecerá aquí en cuanto Bluez lo encuentre.")
+            title: "Looking for devices"
+            body: "Bring the device close and put it into pairing mode. It will show up here as soon as Bluez finds it."
         }
 
         SettingsControls.Empty_ {
@@ -134,8 +135,8 @@ Flickable {
             visible: ShellState.settingsQuery.length === 0 && !root.on_ && !root.blocked
                 && root.adapter !== null && ShellState.btPaired.length === 0
             icon: "󰂲"
-            title: I18n.tr("Bluetooth está apagado")
-            body: I18n.tr("Enciéndelo arriba para buscar y emparejar dispositivos cercanos.")
+            title: "Bluetooth is off"
+            body: "Switch it on above to find and pair nearby devices."
         }
     }
 
@@ -145,12 +146,12 @@ Flickable {
         required property var modelData
 
         readonly property string name_: ShellState.btLabel(dev.modelData)
-        readonly property string state_: dev.modelData.pairing ? I18n.tr("Emparejando…")
+        readonly property string state_: dev.modelData.pairing ? "Pairing…"
             : dev.modelData.connected
                 ? (dev.modelData.batteryAvailable
-                    ? I18n.tr("Conectado · {0} %", Math.round(dev.modelData.battery * 100))
-                    : I18n.tr("Conectado"))
-            : (dev.modelData.paired || dev.modelData.bonded) ? I18n.tr("Emparejado") : ""
+                    ? EnglishText.format("Connected · {0} %", Math.round(dev.modelData.battery * 100))
+                    : "Connected")
+            : (dev.modelData.paired || dev.modelData.bonded) ? "Paired" : ""
 
         readonly property bool isSettingsRow: true
         readonly property bool matches: ShellState.settingsMatch(dev.name_, dev.modelData.address || "")
@@ -212,7 +213,7 @@ Flickable {
                     anchors.margins: -6
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: ShellState.settingsHint = I18n.tr("Olvidar «{0}»: borra el emparejamiento.", dev.name_)
+                    onEntered: ShellState.settingsHint = EnglishText.format("Forget “{0}”: removes the pairing.", dev.name_)
                     onClicked: dev.modelData.forget()
                 }
             }

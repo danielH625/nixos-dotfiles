@@ -1,5 +1,6 @@
 // Gruvbox shell component. Upstream attribution: NOTICE.md.
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Layouts
 
 Item {
@@ -57,11 +58,11 @@ Item {
     }
     function agoText(stepsBack) {
         const secs = Math.round(stepsBack * root.samplePeriod);
-        if (secs <= 0) return I18n.tr("ahora mismo");
-        if (secs < 60) return I18n.tr("hace {0} s", secs);
+        if (secs <= 0) return "just now";
+        if (secs < 60) return EnglishText.format("{0} s ago", secs);
         const mins = Math.floor(secs / 60), rest = secs % 60;
-        if (rest > 0) return I18n.tr("hace {0} min {1} s", mins, rest);
-        return I18n.tr("hace {0} min", mins);
+        if (rest > 0) return EnglishText.format("{0} min {1} s ago", mins, rest);
+        return EnglishText.format("{0} min ago", mins);
     }
 
     readonly property color plotSurface: Colors.surface1   // the card's surface
@@ -123,7 +124,7 @@ Item {
         property string label: ""
         property string value: ""
         property string note: ""
-        property string aside: ""          // only the first band carries the «últimos 90 s» (last 90 s)
+        property string aside: ""          // only the first band carries the "last 90 s"
         property string unit: " %"
         property color tone: Colors.accent
         property var series: []
@@ -232,18 +233,18 @@ Item {
             ColumnLayout {
                 spacing: 0
                 Text {
-                    text: I18n.tr("Tu máquina")
+                    text: "Your computer"
                     color: Colors.label
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsM; font.weight: Font.DemiBold
                 }
                 Text {
-                    text: root.battLow ? I18n.tr("Batería baja · {0}", ShellState.battEstimateText)
-                        : root.hot ? I18n.tr("El procesador está caliente · {0} °C", Math.round(ShellState.cpuTemp))
+                    text: root.battLow ? EnglishText.format("Battery low · {0}", ShellState.battEstimateText)
+                        : root.hot ? EnglishText.format("The processor is hot · {0} °C", Math.round(ShellState.cpuTemp))
                         : ShellState.batt >= 0
-                            ? I18n.tr("Encendido desde hace {0}  ·  Batería {1} %{2}",
+                            ? EnglishText.format("Uptime {0}  ·  Battery {1} %{2}",
                                       root.uptime(ShellState.uptimeSeconds), ShellState.batt,
-                                      ShellState.ac ? I18n.tr(", cargando") : "")
-                            : I18n.tr("Encendido desde hace {0}", root.uptime(ShellState.uptimeSeconds))
+                                      ShellState.ac ? ", charging" : "")
+                            : EnglishText.format("Uptime {0}", root.uptime(ShellState.uptimeSeconds))
                     color: root.battLow ? Colors.crit : root.hot ? Colors.warn : Colors.label2
                     elide: Text.ElideRight
                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
@@ -274,7 +275,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.tr("Centro de control")
+                        text: "Control Centre"
                         color: backMa.containsMouse ? Colors.accentInk : Colors.label
                         font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                         Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutQuad } }
@@ -309,11 +310,11 @@ Item {
                     Lane {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        label: I18n.tr("Procesador")
+                        label: "Processor"
                         value: ShellState.cpu + " %"
-                        note: I18n.tr("carga {0} · {1} hilos",
+                        note: EnglishText.format("load {0} · {1} threads",
                                       root.decimal(ShellState.cpuLoad, 2), ShellState.cpuThreads)
-                        aside: I18n.tr("últimos 90 s")
+                        aside: "last 90 s"
                         tone: root.plotTone
                         series: ShellState.cpuHistory
                     }
@@ -323,10 +324,10 @@ Item {
                         Layout.minimumHeight: 96
                         Layout.preferredHeight: 96
                         Layout.maximumHeight: 96
-                        label: I18n.tr("Memoria")
+                        label: "Memory"
                         value: ShellState.mem + " %"
                         note: ShellState.memTotalKib > 0
-                            ? I18n.tr("{0} de {1} GiB", root.gibFromKib(ShellState.memUsedKib),
+                            ? EnglishText.format("{0} of {1} GiB", root.gibFromKib(ShellState.memUsedKib),
                                       root.gibFromKib(ShellState.memTotalKib))
                             : ""
                         tone: root.readable(Colors.purple)
@@ -368,7 +369,7 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: I18n.tr("Temperatura")
+                                text: "Temperature"
                                 color: Colors.label2
                                 font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                             }
@@ -388,10 +389,10 @@ Item {
                             Layout.leftMargin: 24
                             text: tempCard.reading
                                 ? root.agoText(ShellState.tempHistory.length - 1 - tempCard.hover)
-                                : ShellState.cpuTemp < 0 ? I18n.tr("Sin lectura")
-                                : ShellState.cpuTemp < 52 ? I18n.tr("Fresco")
-                                : ShellState.cpuTemp < 68 ? I18n.tr("Templado")
-                                : ShellState.cpuTemp < 80 ? I18n.tr("Caliente") : I18n.tr("Muy caliente")
+                                : ShellState.cpuTemp < 0 ? "No reading"
+                                : ShellState.cpuTemp < 52 ? "Cool"
+                                : ShellState.cpuTemp < 68 ? "Warm"
+                                : ShellState.cpuTemp < 80 ? "Hot" : "Very hot"
                             color: Colors.label3
                             font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
                             font.features: ({ "tnum": 1 })
@@ -451,7 +452,7 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: I18n.tr("Almacenamiento")
+                                text: "Storage"
                                 color: Colors.label2
                                 font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                             }
@@ -484,7 +485,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: ShellState.diskTotalBytes > 0
-                                ? I18n.tr("{0} GiB libres de {1}",
+                                ? EnglishText.format("{0} GiB free of {1}",
                                           root.gibFromBytes(Math.max(0, ShellState.diskTotalBytes - ShellState.diskUsedBytes)),
                                           root.gibFromBytes(ShellState.diskTotalBytes))
                                 : ""

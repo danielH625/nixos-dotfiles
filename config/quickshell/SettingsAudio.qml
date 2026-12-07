@@ -12,19 +12,20 @@
 //   1) if the node carries `nickname` (node.nick: "Speaker", "HDMI 1"), use it;
 //   2) if not, strip the prefix common to all devices, worked out live — so
 //      it works with any card, not just this one;
-//   3) and translate the usual four terms into the shell's language.
+//   3) and normalize common device labels for display.
 // The full name is not lost: it appears in the footer strip when you hover
 // over the row.
 import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 
 Flickable {
     id: root
 
-    property string note: I18n.tr("El dispositivo marcado es el predeterminado; pincha otro para cambiarlo.")
+    property string note: "The marked device is the default one; click another to change it."
     readonly property int matchCount: cVol.visibleRows + cSinks.visibleRows + cSources.visibleRows
 
     contentHeight: col.implicitHeight + 34
@@ -83,23 +84,22 @@ Flickable {
                 ? full.slice(root.commonPrefix.length) : full;
             s = s.replace(/^[\s\-–·:,()]+/, "");
         }
-        return root.toES(s.length > 0 ? s : root.fullName(n));
+        return root.normalizeDeviceLabel(s.length > 0 ? s : root.fullName(n));
     }
 
     // ALSA names come in English and are always the same four. The device name
-    // is data and is respected; what gets translated are these generic terms,
-    // into the shell's language.
-    function toES(s) {
+    // is preserved; only generic device terms are normalized for display.
+    function normalizeDeviceLabel(s) {
         return s
             .replace(/HDMI \/ DisplayPort (\d+) Output/i, "HDMI $1")
-            .replace(/\bDigital Microphone\b/i, I18n.tr("Micrófono digital"))
-            .replace(/\bStereo Microphone\b/i, I18n.tr("Micrófono estéreo"))
-            .replace(/\bInternal Microphone\b/i, I18n.tr("Micrófono interno"))
-            .replace(/\bMicrophone\b/i, I18n.tr("Micrófono"))
-            .replace(/\bSpeakers?\b/i, I18n.tr("Altavoces"))
-            .replace(/\bHeadphones\b/i, I18n.tr("Auriculares"))
-            .replace(/\bHeadset\b/i, I18n.tr("Auriculares"))
-            .replace(/\bBuilt-?in\b/i, I18n.tr("Integrado"))
+            .replace(/\bDigital Microphone\b/i, "Digital microphone")
+            .replace(/\bStereo Microphone\b/i, "Stereo microphone")
+            .replace(/\bInternal Microphone\b/i, "Internal microphone")
+            .replace(/\bMicrophone\b/i, "Microphone")
+            .replace(/\bSpeakers?\b/i, "Speakers")
+            .replace(/\bHeadphones\b/i, "Headphones")
+            .replace(/\bHeadset\b/i, "Headphones")
+            .replace(/\bBuilt-?in\b/i, "Built-in")
             .replace(/\s+(Output|Input)\b/i, "")
             .trim();
     }
@@ -114,11 +114,11 @@ Flickable {
         // ─────────────────── volume ───────────────────
         SettingsControls.Card_ {
             id: cVol
-            title: I18n.tr("Salida")
+            title: "Output"
 
             SettingsControls.Row_ {
-                label: I18n.tr("Volumen")
-                hint: I18n.tr("El del dispositivo predeterminado. Es el mismo que mueven las teclas de volumen.")
+                label: "Volume"
+                hint: "The default device's. It is the same one the volume keys move."
                 SettingsControls.Slider_ {
                     value: ShellState.muted ? 0 : ShellState.vol
                     from: 0; to: 100; suffix: " %"
@@ -126,8 +126,8 @@ Flickable {
                 }
             }
             SettingsControls.Row_ {
-                label: I18n.tr("Silenciar")
-                hint: I18n.tr("Silencia la salida sin perder el nivel al que la tenías.")
+                label: "Mute"
+                hint: "Mutes the output without losing the level you had it at."
                 SettingsControls.Switch_ {
                     checked: ShellState.muted
                     onToggled: ShellState.toggleMute()
@@ -138,7 +138,7 @@ Flickable {
         // ─────────────────── output devices ───────────────────
         SettingsControls.Card_ {
             id: cSinks
-            title: I18n.tr("Dispositivo de salida")
+            title: "Output Device"
 
             Repeater {
                 model: root.sinks
@@ -151,7 +151,7 @@ Flickable {
         // ─────────────────── input devices ───────────────────
         SettingsControls.Card_ {
             id: cSources
-            title: I18n.tr("Dispositivo de entrada")
+            title: "Input Device"
 
             Repeater {
                 model: root.sources
@@ -166,15 +166,15 @@ Flickable {
             visible: ShellState.settingsQuery.length === 0
                 && root.sinks.length === 0 && root.sources.length === 0
             icon: "󰕾"
-            title: I18n.tr("No se ven dispositivos de audio")
-            body: I18n.tr("Comprueba que PipeWire esté activo o vuelve a conectar el dispositivo.")
+            title: "No audio devices found"
+            body: "Check that PipeWire is running, or plug the device back in."
         }
 
         SettingsControls.Note_ {
             Layout.topMargin: 10
             visible: ShellState.settingsQuery.length > 0
                      && !cVol.visible && !cSinks.visible && !cSources.visible
-            text: I18n.tr("Nada de Sonido coincide con «{0}».", ShellState.settingsQuery)
+            text: EnglishText.format("Nothing in Sound matches “{0}”.", ShellState.settingsQuery)
         }
     }
 
@@ -229,7 +229,7 @@ Flickable {
             }
             Text {
                 visible: dev.isDefault
-                text: I18n.tr("predeterminado")
+                text: "default"
                 color: Colors.accentInk
                 font.family: Appearance.fontUI
                 font.pixelSize: Appearance.fsXS

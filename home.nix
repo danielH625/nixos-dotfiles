@@ -96,13 +96,13 @@ in
   };
 
   home.packages = with pkgs; [
+    # Programming
     neovim
     ripgrep
     nodejs
-    rofi
+    lazygit
     starship
     go
-    unzip
     cargo
     fzf
     tree-sitter
@@ -120,11 +120,17 @@ in
     stylua
     clang
     clang-tools
+    (python314.withPackages (ps: with ps; [
+      debugpy
+    ]))
+    # Utils
     cava
+    quickshell
+    unzip
+    rofi
     brightnessctl
     eza
     bat
-    lazygit
     satty
     hyprshot
     swaynotificationcenter
@@ -133,12 +139,8 @@ in
     adwaita-icon-theme
     wl-clipboard
     file
-    (python314.withPackages (ps: with ps; [
-      debugpy
-    ]))
     hyprmoncfg
     tealdeer
-    quickshell
     btop
     proton-vpn-cli
     jq
@@ -151,6 +153,16 @@ in
     zsh-fast-syntax-highlighting
     gruvbox-gtk-theme
     tailscale
+    vis
+    tuios
+    # Binary analysis and forensics
+    imhex
+    exiftool
+    # Network
+    aircrack-ng
+    nmap
+    tcpdump
+    wireshark
   ];
 
 

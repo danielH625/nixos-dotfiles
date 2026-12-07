@@ -4,7 +4,7 @@
 // closes. TopShell provides the keyboard focus.
 //
 // Log out, Restart and Shut down ask for TWO Enters: the first arms the button
-// (it turns red and its label becomes "¿Seguro?", "Sure?"), the second runs it.
+// (it turns red and its label becomes "Sure?"), the second runs it.
 // Lock and Suspend do not ask: you lose nothing and coming back costs one
 // keystroke. Anything other than repeating the Enter disarms: moving to another
 // button, Esc, or leaving it alone for a few seconds.
@@ -19,17 +19,17 @@ Item {
     property int current: 0
 
     readonly property var items: [
-        // { icon: "󰌾", label: I18n.tr("Bloquear"),  cmd: "hyprlock",              danger: false },
-        { icon: "󰌾", label: I18n.tr("Bloquear"),  cmd: "loginctl lock-session",              danger: false },
-        { icon: "󰤄", label: I18n.tr("Suspender"), cmd: "systemctl suspend",     danger: false },
+        // { icon: "󰌾", label: "Lock",  cmd: "hyprlock",              danger: false },
+        { icon: "󰌾", label: "Lock",  cmd: "loginctl lock-session",              danger: false },
+        { icon: "󰤄", label: "Suspend", cmd: "systemctl suspend",     danger: false },
         // Plain `exit` no longer works: since Hyprland 0.55 the argument to
         // `dispatch` is a Lua expression, and a bare name ends up as nil
         // ("expected a dispatcher"). The single quotes are needed so that the
         // parentheses reach hyprctl intact; the cmd runs under `bash -lc`, so
         // nothing eats them along the way.
-        { icon: "󰗽", label: I18n.tr("Salir"),     cmd: "uwsm stop", danger: false, confirm: true  },
-        { icon: "󰜉", label: I18n.tr("Reiniciar"), cmd: "systemctl reboot",      danger: true,  confirm: true  },
-        { icon: "󰐥", label: I18n.tr("Apagar"),    cmd: "systemctl poweroff",    danger: true,  confirm: true  }
+        { icon: "󰗽", label: "Log out",     cmd: "uwsm stop", danger: false, confirm: true  },
+        { icon: "󰜉", label: "Restart", cmd: "systemctl reboot",      danger: true,  confirm: true  },
+        { icon: "󰐥", label: "Shut down",    cmd: "systemctl poweroff",    danger: true,  confirm: true  }
     ]
 
     // Index of the armed button, or -1. Only the actions with
@@ -69,7 +69,7 @@ Item {
         root.select(i);
     }
 
-    // Always starts on "Bloquear" (Lock): the least destructive. An accidental
+    // Always starts on "Lock": the least destructive. An accidental
     // Enter cannot shut your laptop down.
     onActiveChanged: if (root.active) { root.current = 0; root.disarm(); keys.forceActiveFocus(); }
 
@@ -82,6 +82,14 @@ Item {
         // Esc with a button armed only cancels the confirmation; the second Esc
         // closes the panel. That way leaving an armed state never closes the menu.
         Keys.onEscapePressed: if (root.armed >= 0) root.disarm(); else ShellState.closePanel()
+        Keys.onPressed: function(e) {
+            if (!(e.modifiers & Qt.ControlModifier)) return;
+            if (e.key === Qt.Key_J || e.key === Qt.Key_L || e.key === Qt.Key_N) {
+                root.move(1); e.accepted = true;
+            } else if (e.key === Qt.Key_K || e.key === Qt.Key_H || e.key === Qt.Key_P) {
+                root.move(-1); e.accepted = true;
+            }
+        }
         Keys.onLeftPressed: root.move(-1)
         Keys.onRightPressed: root.move(1)
         Keys.onReturnPressed: root.run(root.current)
@@ -128,7 +136,7 @@ Item {
                         }
                         Text {
                             Layout.alignment: Qt.AlignHCenter
-                            text: btn.isArmed ? I18n.tr("¿Seguro?") : btn.modelData.label
+                            text: btn.isArmed ? "Sure?" : btn.modelData.label
                             color: btn.sel ? Colors.label : Colors.label3
                             font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXS
                             font.weight: btn.sel ? Font.Medium : Font.Normal

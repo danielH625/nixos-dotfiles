@@ -50,8 +50,8 @@ Item {
     //
     // Whoever instantiates us decides it, because NotchContent's `mode` comes
     // from win.faceMode and on screens without focus that is never "launcher".
-    property bool enPantalla: true
-    readonly property bool active: enPantalla && ShellState.panel === "launcher"
+    property bool onScreen: true
+    readonly property bool active: onScreen && ShellState.panel === "launcher"
 
     // The mode lives in ShellState and not here because some callers decide it
     // from outside: Super+Shift+V opens straight into the clipboard, and the
@@ -711,8 +711,8 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: root.hasTimer ? I18n.tr("Enter arranca el temporizador")
-                                            : I18n.tr("Enter copia al portapapeles")
+                        text: root.hasTimer ? "Enter starts the timer"
+                                            : "Enter copies to the clipboard"
                         color: Colors.label3; elide: Text.ElideRight
                         font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
                     }
@@ -779,11 +779,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: root.results.length === 0
-                text: root.waiting ? I18n.tr("Leyendo el portapapeles…")
-                    : field.text.length > 0 ? I18n.tr("Sin resultados")
-                    : root.mode === "clip" ? I18n.tr("El portapapeles está vacío")
-                    : root.mode === "win" ? I18n.tr("No hay ventanas abiertas")
-                    : I18n.tr("Sin resultados")
+                text: root.waiting ? "Reading the clipboard…"
+                    : field.text.length > 0 ? "No results"
+                    : root.mode === "clip" ? "The clipboard is empty"
+                    : root.mode === "win" ? "No windows open"
+                    : "No results"
                 color: Colors.label3
                 font.family: Appearance.fontUI
                 font.pixelSize: Appearance.fsM
@@ -991,7 +991,7 @@ Item {
                     font.pixelSize: Appearance.fsS
                     // Here there ARE two lines, so the air between them is set by
                     // the scale and not by whichever font happens to be chosen in
-                    // Ajustes (Settings).
+                    // Settings.
                     lineHeight: Appearance.leading(Appearance.fsS)
                     lineHeightMode: Text.FixedHeight
                     font.weight: clipRow.modelData.image ? Font.Normal : Font.Medium

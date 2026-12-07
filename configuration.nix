@@ -106,7 +106,6 @@
 
   services.upower.enable = true;
 
-
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
@@ -120,6 +119,8 @@
     waybar
     capitaine-cursors-themed
     geist-font
+    open-sans
+    nunito
   ];
 
   fonts.fontconfig.enable = true;

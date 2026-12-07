@@ -72,13 +72,13 @@ Singleton {
 
     function inkOn(base) {
         const cand = [bg, fg, Qt.rgba(0, 0, 0, 1), Qt.rgba(1, 1, 1, 1)];
-        let mejor = cand[0], mejorC = 0;
+        let bestColor = cand[0], bestContrast = 0;
         for (let i = 0; i < cand.length; i++) {
             const k = contrast(cand[i], base);
             if (k >= 4.5) return cand[i];       // the first one from the theme that makes it
-            if (k > mejorC) { mejorC = k; mejor = cand[i]; }
+            if (k > bestContrast) { bestContrast = k; bestColor = cand[i]; }
         }
-        return mejor;
+        return bestColor;
     }
     readonly property color accentText:  inkOn(accent)
     readonly property color accent2Text: inkOn(accent2)
@@ -87,10 +87,10 @@ Singleton {
         if (!hex)
             return dim;
         const c = Qt.color(hex);
-        const oscuro = bg.hslLightness < 0.5;
-        const luz = oscuro ? Math.max(c.hslLightness, 0.66)
+        const isDark = bg.hslLightness < 0.5;
+        const lightness = isDark ? Math.max(c.hslLightness, 0.66)
                            : Math.min(c.hslLightness, 0.38);
-        return Qt.hsla(c.hslHue < 0 ? 0 : c.hslHue, Math.max(c.hslSaturation, 0.45), luz, 1);
+        return Qt.hsla(c.hslHue < 0 ? 0 : c.hslHue, Math.max(c.hslSaturation, 0.45), lightness, 1);
     }
 
     readonly property string notchTheme: "theme"
@@ -121,24 +121,24 @@ Singleton {
     function surface(n) {
         if (n <= 0)
             return bg;
-        const paso = 0.045 * n;
-        const l = darkTheme ? Math.min(bg.hslLightness + paso, 1)
-                            : Math.max(bg.hslLightness - paso, 0);
+        const lightnessStep = 0.045 * n;
+        const l = darkTheme ? Math.min(bg.hslLightness + lightnessStep, 1)
+                            : Math.max(bg.hslLightness - lightnessStep, 0);
         return Qt.hsla(bg.hslHue < 0 ? 0 : bg.hslHue, bg.hslSaturation, l, 1);
     }
     readonly property bool darkTheme: bg.hslLightness < 0.5
     readonly property color surface1: surface(1)       // group within the view
     readonly property color surface2: surface(2)       // group within the group
 
-    function _inkAccent(base, sobre) {
+    function _inkAccent(base, backgroundColor) {
         const h = base.hslHue < 0 ? 0 : base.hslHue;
         const s = base.hslSaturation < 0.08
             ? base.hslSaturation : Math.max(base.hslSaturation, 0.45);
         let l = base.hslLightness;
         let out = Qt.hsla(h, s, l, 1);
-        const subir = sobre.hslLightness < 0.5;
-        for (let i = 0; i < 80 && contrast(out, sobre) < 4.5; i++) {
-            l = subir ? Math.min(l + 0.01, 1) : Math.max(l - 0.01, 0);
+        const brighten = backgroundColor.hslLightness < 0.5;
+        for (let i = 0; i < 80 && contrast(out, backgroundColor) < 4.5; i++) {
+            l = brighten ? Math.min(l + 0.01, 1) : Math.max(l - 0.01, 0);
             out = Qt.hsla(h, s, l, 1);
         }
         return out;

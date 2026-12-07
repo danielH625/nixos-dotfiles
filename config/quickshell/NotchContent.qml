@@ -1,6 +1,7 @@
 // Customized for Daniel: Gruvbox / NixOS. Upstream attribution: NOTICE.md.
 import Quickshell
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Layouts
 
 Item {
@@ -63,7 +64,7 @@ Item {
                 Text {
                     height: 12
                     verticalAlignment: Text.AlignVCenter
-                    text: ShellState.now.toLocaleDateString(ShellState.loc, I18n.tr("d 'de' MMMM"))
+                    text: ShellState.now.toLocaleDateString(ShellState.loc, "d MMMM")
                     color: Colors.label2
                     font.family: Appearance.fontUI
                     font.pixelSize: Appearance.fsXXS
@@ -192,7 +193,7 @@ Item {
                 Text {
                     height: 14
                     verticalAlignment: Text.AlignVCenter
-                    text: ShellState.now.toLocaleDateString(ShellState.loc, I18n.tr("d 'de' MMMM 'de' yyyy"))
+                    text: ShellState.now.toLocaleDateString(ShellState.loc, "d MMMM yyyy")
                     color: Colors.label2
                     font.family: Appearance.fontUI
                     font.pixelSize: Appearance.fsXS
@@ -273,7 +274,7 @@ Item {
 
         readonly property bool isVol: ShellState.activity === "volume"
         readonly property int value: isVol ? ShellState.vol : Math.max(0, ShellState.bright)
-        readonly property bool callado: isVol && ShellState.muted
+        readonly property bool mutedDisplay: isVol && ShellState.muted
         property real shown: osd.value
         Behavior on shown { NumberAnimation { duration: Appearance.mQuick; easing.type: Easing.OutCubic } }
 
@@ -300,13 +301,13 @@ Item {
                     width: osdTrack.width * Math.max(0, Math.min(1, osd.shown / 100))
                     height: parent.height; radius: parent.radius
                     color: osd.isVol ? Colors.volumeAccent : Colors.brightnessAccent
-                    opacity: osd.callado ? 0.35 : 1
+                    opacity: osd.mutedDisplay ? 0.35 : 1
                     Behavior on opacity { NumberAnimation { duration: Appearance.mQuick } }
                 }
             }
             Text {
                 text: Math.round(osd.shown) + "%"
-                color: osd.callado ? Colors.label4 : Colors.label
+                color: osd.mutedDisplay ? Colors.label4 : Colors.label
                 Behavior on color { ColorAnimation { duration: Appearance.mQuick } }
                 Layout.preferredWidth: 34
                 horizontalAlignment: Text.AlignRight
@@ -325,7 +326,7 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: I18n.tr("Escritorio")
+                text: "Workspace"
                 color: Colors.label3
                 font.family: Appearance.fontUI
                 font.pixelSize: Appearance.fsS
@@ -365,7 +366,7 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: ShellState.ac ? I18n.tr("Cargando") : I18n.tr("Con batería")
+                text: ShellState.ac ? "Charging" : "On battery"
                 color: Colors.label
                 font.family: Appearance.fontUI
                 font.pixelSize: Appearance.fsM
@@ -374,7 +375,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: ShellState.batt >= 0
-                text: I18n.tr("{0} %", ShellState.batt)
+                text: EnglishText.format("{0}%", ShellState.batt)
                 color: chargeLayer.tone
                 font.family: Appearance.fontUI
                 font.pixelSize: 15
@@ -411,7 +412,7 @@ Item {
                     spacing: 0
                     Text {
                         Layout.fillWidth: true
-                        text: ShellState.btName.length > 0 ? ShellState.btName : I18n.tr("Aparato desconocido")
+                        text: ShellState.btName.length > 0 ? ShellState.btName : "Unknown device"
                         color: Colors.label
                         elide: Text.ElideRight
                         font.family: Appearance.fontUI
@@ -421,10 +422,10 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         text: ShellState.btKind === "display"
-                                ? I18n.tr("Teclea este código y pulsa Enter")
+                                ? "Type this code and press Enter"
                                 : ShellState.btKind === "authorize"
-                                    ? I18n.tr("Quiere emparejarse con este equipo")
-                                    : I18n.tr("¿Sale este mismo código en el aparato?")
+                                    ? "Wants to pair with this computer"
+                                    : "Does the device show this same code?"
                         color: Colors.label2
                         elide: Text.ElideRight
                         font.family: Appearance.fontUI
@@ -472,8 +473,8 @@ Item {
 
                 Repeater {
                     model: [
-                        { txt: I18n.tr("No"), ico: Icons.no, ok: false },
-                        { txt: I18n.tr("Sí"), ico: Icons.yes, ok: true }
+                        { txt: "No", ico: Icons.no, ok: false },
+                        { txt: "Yes", ico: Icons.yes, ok: true }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -679,7 +680,7 @@ Item {
         anchors.fill: parent
         active: root.mode === "launcher"
         origin: -1   // the Arch button is on the left
-        LauncherPanel { anchors.fill: parent; enPantalla: root.mode === "launcher" }
+        LauncherPanel { anchors.fill: parent; onScreen: root.mode === "launcher" }
     }
 
     NotchLayer {
@@ -698,7 +699,7 @@ Item {
     NotchLayer {
         anchors.fill: parent
         active: root.mode === "system"
-        origin: 1   // born from the Control Centre's "Tu máquina" (Your machine) button
+        origin: 1   // born from the Control Centre's "Your computer" button
         PerformancePanel { anchors.fill: parent }
     }
 

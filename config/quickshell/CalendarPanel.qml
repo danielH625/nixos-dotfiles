@@ -153,7 +153,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 6
 
-                // "Hoy" (Today) button: appears only once you leave the current month, so there is no useless button
+                // "Today" button: appears only once you leave the current month, so there is no useless button
                 Rectangle {
                     id: todayBtn
                     visible: !root.isCurrentMonth
@@ -172,7 +172,7 @@ Item {
                     Text {
                         id: todayLbl
                         anchors.centerIn: parent
-                        text: I18n.tr("Hoy")
+                        text: "Today"
                         color: Colors.accentInk
                         font.family: Appearance.fontUI
                         font.pixelSize: Appearance.fsXS

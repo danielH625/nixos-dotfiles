@@ -211,7 +211,7 @@ Item {
         width: root.gridW
         height: root.gridH
 
-        // ══════════════ las celdas (solo pintura) ══════════════
+        // ══════════════ workspace cells (painting only) ══════════════
         Repeater {
             model: root.cells
 
@@ -281,7 +281,7 @@ Item {
             }
         }
 
-        // ══════════════ clic en el hueco: ir a ese escritorio ══════════════
+        // ══════════════ click empty space to focus that workspace ══════════════
         // It sits BELOW the thumbnails: if you click a window the window wins,
         // and if you click the cell's background this wins.
         MouseArea {
@@ -301,7 +301,7 @@ Item {
             }
         }
 
-        // ══════════════ las ventanas ══════════════
+        // ══════════════ windows ══════════════
         // A single copy per window: it is both what you see and what you grab.
         // It can fly freely across the whole grid because nothing clips it
         // (see note 2 in OverviewWindow.qml).
@@ -448,7 +448,7 @@ Item {
             }
         }
 
-        // ══════════════ marco del escritorio activo ══════════════
+        // ══════════════ active workspace border ══════════════
         // It travels on a spring instead of appearing already in the new cell:
         // if you switch workspace with the overview open, the frame TRAVELS the
         // path, so you see where you are coming from.
@@ -483,7 +483,7 @@ Item {
         }
     }
 
-    // ══════════════ la franja del pie ══════════════
+    // ══════════════ footer strip ══════════════
     // The same pattern as the Settings app: the detail is NOT painted over each
     // thing (at this scale a title does not fit in the thumbnail and would
     // cover the window anyway), it goes to a fixed strip that shows whatever is
@@ -499,7 +499,7 @@ Item {
         elide: Text.ElideRight
         text: {
             const t = root.hoverTl;
-            if (!t) return I18n.tr("Arrastra una ventana a otro escritorio · clic derecho la cierra · clic con la rueda la vuelve flotante");
+            if (!t) return "Drag a window to another workspace · right-click closes it · middle-click makes it floating";
             if (t.title && t.title.length > 0) return t.title;
             const c = t.lastIpcObject;
             return c ? (c["class"] || "") : "";

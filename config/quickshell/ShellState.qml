@@ -12,12 +12,13 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
+import "EnglishText.js" as EnglishText
 
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property var loc: Qt.locale(I18n.english ? "en_GB" : (I18n.lang === "pt" ? "pt_BR" : "es_ES"))
+    readonly property var loc: Qt.locale("en_GB")
 
     property string panel: ""     // "" | "control" | "system" | "launcher" | "power" | "network" | "bluetooth" | "overview" | "calendar"
     readonly property bool open: panel !== ""
@@ -157,20 +158,20 @@ Singleton {
         const calc = root.launcherCalc ? root.launcherCalcH : 0;
         const favs = root.launcherFavs ? root.launcherFavH : 0;
         const rows = Math.min(root.launcherRows, root.launcherMaxRows) * root.launcherRowH;
-        const vacio = (root.launcherRows === 0 && !root.launcherCalc) ? 46 : 0;  // "Sin resultados"
-        return root.launcherChrome + calc + favs + rows + vacio;
+        const emptyHeight = (root.launcherRows === 0 && !root.launcherCalc) ? 46 : 0;  // "No results"
+        return root.launcherChrome + calc + favs + rows + emptyHeight;
     }
 
     readonly property int idleW: Config.idleW
         + (Config.showDate ? 92 : 0)
         + (Config.showBattery ? 64 : 0)
 
-    readonly property var carasDePanel: ["launcher", "btpair", "overview", "control", "system",
+    readonly property var panelModes: ["launcher", "btpair", "overview", "control", "system",
                                          "network", "bluetooth", "power", "calendar",
                                          ]
-    readonly property int notchGapDeCara: root.carasDePanel.indexOf(root.mode) >= 0 ? root.notchTopGap : 0
+    readonly property int panelTopGap: root.panelModes.indexOf(root.mode) >= 0 ? root.notchTopGap : 0
 
-    readonly property int notchH: root.notchBaseH + root.notchGapDeCara
+    readonly property int notchH: root.notchBaseH + root.panelTopGap
 
     readonly property int notchBaseH: mode === "launcher" ? launcherH
         : mode === "btpair" ? (btKind === "display" ? 96 : 112)
@@ -241,9 +242,9 @@ Singleton {
                                          "opera", "vivaldi", "firefox"]
     function isBrowser(p) {
         if (!p) return false;
-        const campos = [p.dbusName, p.desktopEntry, p.identity];
-        for (let i = 0; i < campos.length; i++) {
-            const v = String(campos[i] || "").toLowerCase();
+        const identityFields = [p.dbusName, p.desktopEntry, p.identity];
+        for (let i = 0; i < identityFields.length; i++) {
+            const v = String(identityFields[i] || "").toLowerCase();
             if (v.length === 0) continue;
             for (let j = 0; j < root.browserHints.length; j++)
                 if (v.indexOf(root.browserHints[j]) >= 0) return true;
@@ -291,61 +292,61 @@ Singleton {
         ignoreUnknownSignals: true
         function onTrackTitleChanged() {
             if (root.armed && root.mediaDrives && root.player && root.player.trackTitle) root.flash("track");
-            root.recordarTema();
+            root.rememberTrack();
         }
         function onIsPlayingChanged() { if (root.armed && root.mediaDrives && root.player && root.player.isPlaying) root.flash("track"); }
     }
 
-    property string ultimoTitulo: ""
-    property string ultimoArtista: ""
-    property string ultimoArte: ""
-    property string ultimoAppId: ""
-    readonly property bool hayUltimo: root.player === null && root.ultimoTitulo.length > 0
+    property string lastTrackTitle: ""
+    property string lastTrackArtist: ""
+    property string lastTrackArt: ""
+    property string lastTrackAppId: ""
+    readonly property bool hasLastTrack: root.player === null && root.lastTrackTitle.length > 0
 
     FileView {
-        id: ultimoFile
-        path: root.home + "/.cache/quickshell/ultimo-tema.json"
+        id: lastTrackFile
+        path: root.home + "/.cache/quickshell/last-track.json"
         watchChanges: true
         onFileChanged: reload()
         printErrors: false      // the first time it does not exist, and that is not a failure
         onLoaded: {
             try {
-                const d = JSON.parse(ultimoFile.text());
-                root.ultimoTitulo = d.titulo || "";
-                root.ultimoArtista = d.artista || "";
-                root.ultimoArte = d.arte || "";
-                root.ultimoAppId = d.app || "";
+                const d = JSON.parse(lastTrackFile.text());
+                root.lastTrackTitle = d.title || "";
+                root.lastTrackArtist = d.artist || "";
+                root.lastTrackArt = d.art || "";
+                root.lastTrackAppId = d.app || "";
             } catch (e) {
             }
         }
     }
 
-    function recordarTema(): void {
+    function rememberTrack(): void {
         const p = root.player;
         if (!p || !p.trackTitle)
             return;
-        root.ultimoTitulo = p.trackTitle;
-        root.ultimoArtista = p.trackArtist || "";
-        root.ultimoArte = p.trackArtUrl ? String(p.trackArtUrl) : "";
-        root.ultimoAppId = p.desktopEntry || "";
-        ultimoFile.setText(JSON.stringify({
-            titulo: root.ultimoTitulo,
-            artista: root.ultimoArtista,
-            arte: root.ultimoArte,
-            app: root.ultimoAppId
+        root.lastTrackTitle = p.trackTitle;
+        root.lastTrackArtist = p.trackArtist || "";
+        root.lastTrackArt = p.trackArtUrl ? String(p.trackArtUrl) : "";
+        root.lastTrackAppId = p.desktopEntry || "";
+        lastTrackFile.setText(JSON.stringify({
+            title: root.lastTrackTitle,
+            artist: root.lastTrackArtist,
+            art: root.lastTrackArt,
+            app: root.lastTrackAppId
         }));
     }
 
-    onPlayerChanged: if (root.player) root.recordarTema()
+    onPlayerChanged: if (root.player) root.rememberTrack()
 
-    readonly property var ultimaApp: {
-        if (!root.ultimoAppId.length)
+    readonly property var lastMediaApp: {
+        if (!root.lastTrackAppId.length)
             return null;
-        const pela = s => String(s || "").toLowerCase().replace(/\.desktop$/, "");
-        const id = pela(root.ultimoAppId);
+        const normalizeAppId = s => String(s || "").toLowerCase().replace(/\.desktop$/, "");
+        const id = normalizeAppId(root.lastTrackAppId);
         const vs = DesktopEntries.applications ? DesktopEntries.applications.values : [];
         for (let i = 0; i < vs.length; i++)
-            if (pela(vs[i].id) === id)
+            if (normalizeAppId(vs[i].id) === id)
                 return vs[i];
         return null;
     }
@@ -355,25 +356,25 @@ Singleton {
     readonly property int vol: (sink && sink.audio) ? Math.round(sink.audio.volume * 100) : 0
     readonly property bool muted: (sink && sink.audio) ? sink.audio.muted : false
 
-    property var _sinkVisto: null
-    Timer { id: sinkGracia; interval: 500 }
+    property var _observedSink: null
+    Timer { id: sinkGrace; interval: 500 }
 
     onSinkChanged: {
-        root._sinkVisto = root.sink;
-        sinkGracia.restart();
+        root._observedSink = root.sink;
+        sinkGrace.restart();
     }
 
-    function _audioEsTuyo() {
-        if (root.sink !== root._sinkVisto) {
-            root._sinkVisto = root.sink;
-            sinkGracia.restart();
+    function audioChangeIsUserDriven() {
+        if (root.sink !== root._observedSink) {
+            root._observedSink = root.sink;
+            sinkGrace.restart();
             return false;
         }
-        return !sinkGracia.running;
+        return !sinkGrace.running;
     }
 
-    onVolChanged: if (armed && _audioEsTuyo()) flash("volume")
-    onMutedChanged: if (armed && _audioEsTuyo()) flash("volume")
+    onVolChanged: if (armed && audioChangeIsUserDriven()) flash("volume")
+    onMutedChanged: if (armed && audioChangeIsUserDriven()) flash("volume")
 
     function setVolume(pct) {
         if (!sink || !sink.audio) return;
@@ -443,38 +444,38 @@ Singleton {
 
     readonly property int bands: 8
 
-    readonly property int cavaSube: 32    // attack
-    readonly property int cavaBaja: 110   // decay
+    readonly property int cavaAttack: 32    // attack
+    readonly property int cavaDecay: 110   // decay
 
     property var cavaTarget: new Array(bands).fill(0)   // what cava says
 
-    readonly property int cavaRango: 2500
-    readonly property real cavaRangoMin: 0.25
+    readonly property int cavaRangeDecay: 2500
+    readonly property real cavaMinRange: 0.25
     property var cavaHi: new Array(bands).fill(0.5)
     property var cavaLo: new Array(bands).fill(0.3)
-    property real cavaUltima: 0
+    property real cavaLastFrame: 0
     property var levels: new Array(bands).fill(0)       // what gets painted
-    property bool cavaQuieto: true
+    property bool cavaSettled: true
 
     FrameAnimation {
-        running: cavaProc.running || !root.cavaQuieto
+        running: cavaProc.running || !root.cavaSettled
         onTriggered: {
             const dt = smoothFrameTime * 1000;
-            const aSube = 1 - Math.exp(-dt / root.cavaSube);
-            const aBaja = 1 - Math.exp(-dt / root.cavaBaja);
+            const attackWeight = 1 - Math.exp(-dt / root.cavaAttack);
+            const decayWeight = 1 - Math.exp(-dt / root.cavaDecay);
             const out = new Array(root.bands);
-            let quieto = true;
+            let settled = true;
             for (let i = 0; i < root.bands; i++) {
-                const falta = root.cavaTarget[i] - root.levels[i];
-                if (Math.abs(falta) > 0.001) {
-                    out[i] = root.levels[i] + falta * (falta > 0 ? aSube : aBaja);
-                    quieto = false;
+                const remainingDelta = root.cavaTarget[i] - root.levels[i];
+                if (Math.abs(remainingDelta) > 0.001) {
+                    out[i] = root.levels[i] + remainingDelta * (remainingDelta > 0 ? attackWeight : decayWeight);
+                    settled = false;
                 } else {
                     out[i] = root.cavaTarget[i];
                 }
             }
             root.levels = out;
-            root.cavaQuieto = quieto;
+            root.cavaSettled = settled;
         }
     }
 
@@ -494,29 +495,29 @@ Singleton {
             onRead: function (line) {
                 const parts = line.split(";");
                 const now = Date.now();
-                const dt = root.cavaUltima ? Math.min(100, now - root.cavaUltima) : 16.7;
-                root.cavaUltima = now;
-                const olvido = 1 - Math.exp(-dt / root.cavaRango);
+                const dt = root.cavaLastFrame ? Math.min(100, now - root.cavaLastFrame) : 16.7;
+                root.cavaLastFrame = now;
+                const decayFactor = 1 - Math.exp(-dt / root.cavaRangeDecay);
                 const hi = root.cavaHi.slice();
                 const lo = root.cavaLo.slice();
                 const out = new Array(root.bands);
                 for (let i = 0; i < root.bands; i++) {
                     const v = Math.max(0, Math.min(1, (+parts[i] || 0) / 1000));
-                    hi[i] = v > hi[i] ? v : hi[i] + (v - hi[i]) * olvido;
-                    lo[i] = v < lo[i] ? v : lo[i] + (v - lo[i]) * olvido;
-                    const span = Math.max(hi[i] - lo[i], root.cavaRangoMin);
+                    hi[i] = v > hi[i] ? v : hi[i] + (v - hi[i]) * decayFactor;
+                    lo[i] = v < lo[i] ? v : lo[i] + (v - lo[i]) * decayFactor;
+                    const span = Math.max(hi[i] - lo[i], root.cavaMinRange);
                     const base = Math.min(lo[i], Math.max(0, hi[i] - span));
                     out[i] = Math.max(0, Math.min(1, (v - base) / span));
                 }
                 root.cavaHi = hi;
                 root.cavaLo = lo;
                 root.cavaTarget = out;   // only the target; moving is the FrameAnimation's job
-                root.cavaQuieto = false;
+                root.cavaSettled = false;
             }
         }
         onRunningChanged: if (!running) {
             root.cavaTarget = new Array(root.bands).fill(0);
-            root.cavaUltima = 0;
+            root.cavaLastFrame = 0;
         }
     }
 
@@ -616,7 +617,7 @@ Singleton {
         command: [Quickshell.shellDir + "/scripts/sysstats.sh"]
         running: true
         onExited: function (exitCode, exitStatus) {
-            console.warn(I18n.tr("sysstats.sh murio (code={0}, status={1}); relanzando en 2 s", exitCode, exitStatus));
+            console.warn(EnglishText.format("sysstats.sh exited (code={0}, status={1}); restarting in 2 s", exitCode, exitStatus));
             sysstatsRestart.restart();
         }
         stdout: SplitParser {
@@ -685,16 +686,16 @@ Singleton {
         if (!isFinite(seconds) || seconds <= 0) return "";
         const mins = Math.max(1, Math.round(seconds / 60));
         const h = Math.floor(mins / 60), m = mins % 60;
-        if (h <= 0) return I18n.tr("{0} min", m);
-        return m > 0 ? I18n.tr("{0} h {1} min", h, m) : I18n.tr("{0} h", h);
+        if (h <= 0) return EnglishText.format("{0} min", m);
+        return m > 0 ? EnglishText.format("{0} h {1} min", h, m) : EnglishText.format("{0} h", h);
     }
-    function fmtWh(value) { return value > 0 ? I18n.tr("{0} Wh", value.toFixed(1)) : ""; }
+    function fmtWh(value) { return value > 0 ? EnglishText.format("{0} Wh", value.toFixed(1)) : ""; }
     readonly property string battEstimateText: {
-        if (root.batt < 0) return I18n.tr("sin batería");
-        if (root.ac && root.batt >= 99 && root.battEstimateSeconds < 0) return I18n.tr("completa");
+        if (root.batt < 0) return "no battery";
+        if (root.ac && root.batt >= 99 && root.battEstimateSeconds < 0) return "full";
         const time = root.fmtBatteryTime(root.battEstimateSeconds);
-        if (time.length === 0) return I18n.tr("calculando…");
-        return root.ac ? I18n.tr("{0} para completar", time) : I18n.tr("{0} restantes", time);
+        if (time.length === 0) return "calculating…";
+        return root.ac ? EnglishText.format("{0} to full", time) : EnglishText.format("{0} left", time);
     }
 
     Process {
@@ -751,8 +752,8 @@ Singleton {
         ? (timerDone ? Icons.alarm : (timerRunning ? Icons.timer : Icons.pause))
         : Icons.sync
     readonly property string bubbleLabel: bubbleKind === "timer"
-        ? (timerDone ? I18n.tr("¡Tiempo!") : timerClock(timerLeft))
-        : I18n.tr("Sincronizando")
+        ? (timerDone ? "Time's up" : timerClock(timerLeft))
+        : "Syncing"
     readonly property bool bubbleAlert: timerDone
 
     property int timerTotal: 0        // seconds requested; 0 = no timer
@@ -800,9 +801,9 @@ Singleton {
     function timerSpoken(sec) {
         const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
         const parts = [];
-        if (h > 0) parts.push(I18n.tr("{0} h", h));
-        if (m > 0) parts.push(I18n.tr("{0} min", m));
-        if (x > 0 && h === 0) parts.push(I18n.tr("{0} s", x));
+        if (h > 0) parts.push(EnglishText.format("{0} h", h));
+        if (m > 0) parts.push(EnglishText.format("{0} min", m));
+        if (x > 0 && h === 0) parts.push(EnglishText.format("{0} s", x));
         return parts.join(" ");
     }
 
@@ -993,23 +994,23 @@ Singleton {
     function trimNotifs() {
         if (!notifServer.trackedNotifications) return;
         const vs = notifServer.trackedNotifications.values;
-        const sobran = vs.length - root.notifMax;
-        if (sobran <= 0) return;
-        const viejas = vs.slice(0, sobran);
-        for (let i = 0; i < viejas.length; i++)
-            if (viejas[i] !== root.lastNotif) viejas[i].expire();
+        const excessCount = vs.length - root.notifMax;
+        if (excessCount <= 0) return;
+        const oldNotifications = vs.slice(0, excessCount);
+        for (let i = 0; i < oldNotifications.length; i++)
+            if (oldNotifications[i] !== root.lastNotif) oldNotifications[i].expire();
     }
 
     function notifFlashMs(n) {
         const crit = !!n && n.urgency === NotificationUrgency.Critical;
-        const suelo = crit ? 10000 : 1500;
-        const techo = crit ? 12000 : 15000;
-        const porDefecto = crit ? 11000 : 4200;
-        if (!n) return porDefecto;
+        const minTimeout = crit ? 10000 : 1500;
+        const maxTimeout = crit ? 12000 : 15000;
+        const defaultTimeout = crit ? 11000 : 4200;
+        if (!n) return defaultTimeout;
         const t = Number(n.expireTimeout);
-        if (!isFinite(t) || t < 0) return porDefecto;   // -1: you decide
-        if (t === 0) return techo;                      // 0: never expire
-        return Math.max(suelo, Math.min(techo, Math.round(t)));
+        if (!isFinite(t) || t < 0) return defaultTimeout;   // -1: you decide
+        if (t === 0) return maxTimeout;                      // 0: never expire
+        return Math.max(minTimeout, Math.min(maxTimeout, Math.round(t)));
     }
 
     function dismissNotif(n) { if (n) n.dismiss(); }
@@ -1102,14 +1103,14 @@ Singleton {
 
     readonly property var launcherModes: [
         
-        { key: "cmd",  prefix: ">", icon: Icons.bolt,      name: I18n.tr("Acciones"),
-          hint: I18n.tr("Buscar una acción del sistema…") },
-        { key: "win",  prefix: "@", icon: Icons.windows,   name: I18n.tr("Ventanas"),
-          hint: I18n.tr("Buscar una ventana abierta…") }
+        { key: "cmd",  prefix: ">", icon: Icons.bolt,      name: "Actions",
+          hint: "Search system actions…" },
+        { key: "win",  prefix: "@", icon: Icons.windows,   name: "Windows",
+          hint: "Search open windows…" }
     ]
 
     readonly property var launcherAppsMode: ({ key: "apps", prefix: "", icon: "󰍉",
-        name: I18n.tr("Aplicaciones"), hint: I18n.tr("Buscar aplicaciones…") })
+        name: "Apps", hint: "Search applications…" })
 
     function launcherModeOf(ch) {
         for (let i = 0; i < root.launcherModes.length; i++)
@@ -1178,34 +1179,34 @@ Singleton {
           desc: "Choose your desktop wallpaper",
           keys: "wallpaper wallpapers background image picture"
         },
-        { kind: "cmd", id: "lock", icon: Icons.lock, name: I18n.tr("Bloquear pantalla"),
+        { kind: "cmd", id: "lock", icon: Icons.lock, name: "Lock screen",
           // desc: "hyprlock",
           desc: "loginctl lock-session",
-          keys: "lock bloquear candado lock screen padlock" },
-        { kind: "cmd", id: "wifi", icon: Icons.wifi, name: I18n.tr("Wifi"),
-          desc: I18n.tr("Redes disponibles"),
-          keys: "wifi red network internet wi-fi wireless networks" },
-        { kind: "cmd", id: "bt", icon: Icons.bluetooth, name: I18n.tr("Bluetooth"),
-          desc: I18n.tr("Dispositivos emparejados"),
-          keys: "bluetooth bt auriculares mando headphones headset controller pair devices" },
-        { kind: "cmd", id: "overview", icon: Icons.grid, name: I18n.tr("Mapa de escritorios"),
-          desc: I18n.tr("Ver y mover ventanas"),
-          keys: "overview escritorios workspaces mapa workspace map windows grid" },
-        { kind: "cmd", id: "system", icon: Icons.cpu, name: I18n.tr("Tu máquina"),
-          desc: I18n.tr("Actividad, temperatura y batería"),
-          keys: "sistema monitor cpu ram memoria disco temperatura bateria rendimiento equipo system memory disk temperature battery performance machine" },
-        { kind: "cmd", id: "settings", icon: Icons.cog, name: I18n.tr("Ajustes"),
-          desc: I18n.tr("Apariencia, sonido, atajos…"),
-          keys: "settings ajustes preferencias config preferences configuration" },
-        { kind: "cmd", id: "dnd", icon: Icons.bellOff, name: I18n.tr("No molestar"),
-          desc: I18n.tr("Silenciar notificaciones"),
-          keys: "dnd molestar silencio notificaciones do not disturb silence notifications mute" },
-        { kind: "cmd", id: "caffeine", icon: Icons.coffee, name: I18n.tr("Café"),
-          desc: I18n.tr("Impedir que se apague la pantalla"),
-          keys: "caffeine cafe insomnio despierto suspender coffee awake keep screen on sleep" },
-        { kind: "cmd", id: "power", icon: Icons.power, name: I18n.tr("Apagar / salir"),
-          desc: I18n.tr("Apagar, reiniciar, cerrar sesión"),
-          keys: "power apagar reiniciar salir logout suspender shutdown shut down restart reboot log out sign out suspend hibernate" }
+          keys: "lock lock screen padlock" },
+        { kind: "cmd", id: "wifi", icon: Icons.wifi, name: "Wi-Fi",
+          desc: "Available networks",
+          keys: "wifi network internet wi-fi wireless networks" },
+        { kind: "cmd", id: "bt", icon: Icons.bluetooth, name: "Bluetooth",
+          desc: "Paired devices",
+          keys: "bluetooth bt headphones headset controller pair devices" },
+        { kind: "cmd", id: "overview", icon: Icons.grid, name: "Workspace map",
+          desc: "View and move windows",
+          keys: "overview workspaces workspace map windows grid" },
+        { kind: "cmd", id: "system", icon: Icons.cpu, name: "Your computer",
+          desc: "Activity, temperature and battery",
+          keys: "monitor cpu ram system memory disk temperature battery performance machine" },
+        { kind: "cmd", id: "settings", icon: Icons.cog, name: "Settings",
+          desc: "Appearance, sound, shortcuts…",
+          keys: "settings config preferences configuration" },
+        { kind: "cmd", id: "dnd", icon: Icons.bellOff, name: "Do not disturb",
+          desc: "Silence notifications",
+          keys: "dnd do not disturb silence notifications mute" },
+        { kind: "cmd", id: "caffeine", icon: Icons.coffee, name: "Caffeine",
+          desc: "Stops the screen going to sleep",
+          keys: "caffeine coffee awake keep screen on sleep" },
+        { kind: "cmd", id: "power", icon: Icons.power, name: "Shut down / log out",
+          desc: "Shut down, restart, log out",
+          keys: "power logout shutdown shut down restart reboot log out sign out suspend hibernate" }
     ]
 
     function searchActions(query) {
@@ -1233,13 +1234,13 @@ Singleton {
         case "settings": root.closePanel(); root.settingsOpen = true; return;
         case "dnd":
             root.dnd = !root.dnd; root.closePanel();
-            root.toast(Icons.bell, root.dnd ? I18n.tr("No molestar activado")
-                                            : I18n.tr("No molestar desactivado"));
+            root.toast(Icons.bell, root.dnd ? "Do not disturb on"
+                                            : "Do not disturb off");
             return;
         case "caffeine":
             root.caffeine = !root.caffeine; root.closePanel();
-            root.toast(Icons.coffee, root.caffeine ? I18n.tr("Café: la pantalla no se apaga")
-                                                   : I18n.tr("Café desactivado"));
+            root.toast(Icons.coffee, root.caffeine ? "Caffeine: the screen stays on"
+                                                   : "Caffeine off");
             return;
         }
 
@@ -1368,7 +1369,7 @@ Singleton {
 
     function copyText(t) {
         Quickshell.clipboardText = String(t);
-        root.toast("󰆏", I18n.tr("Copiado: {0}", t));
+        root.toast("󰆏", EnglishText.format("Copied: {0}", t));
     }
 
     property string toastIcon: ""

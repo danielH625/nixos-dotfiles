@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Layouts
 import QtQuick.Controls
 
@@ -10,15 +11,15 @@ Scope {
     id: root
 
     readonly property var sections: [
-        { id: "look",   icon: "󰸌", label: I18n.tr("Apariencia"), desc: I18n.tr("Forma, barra, tipografía y fondo") },
-        { id: "profiles", icon: "󰆓", label: I18n.tr("Perfiles"), desc: I18n.tr("Guarda y recupera distintas apariencias") },
-        { id: "launcher", icon: "󰍉", label: I18n.tr("Lanzador"), desc: I18n.tr("Orden de las aplicaciones y aprendizaje") },
-        { id: "system", icon: "󰒓", label: I18n.tr("Sistema"), desc: I18n.tr("Brillo, energía, red y notificaciones") },
-        { id: "displays", icon: Icons.monitor, label: I18n.tr("Pantallas"), desc: I18n.tr("Colocación, resolución y escala") },
-        { id: "audio",  icon: "󰕾", label: I18n.tr("Sonido"), desc: I18n.tr("Volumen y dispositivos PipeWire") },
-        { id: "bt",     icon: "󰂯", label: I18n.tr("Bluetooth"), desc: I18n.tr("Radio, equipos guardados y descubrimiento") },
-        { id: "keys",   icon: "󰌌", label: I18n.tr("Atajos"), desc: I18n.tr("Mapa vivo de teclas de Hyprland") },
-        { id: "about",  icon: "󰋼", label: I18n.tr("Acerca de"), desc: "Hardware, software and shell paths" }
+        { id: "look",   icon: "󰸌", label: "Appearance", desc: "Shape, bar, typeface and wallpaper" },
+        { id: "profiles", icon: "󰆓", label: "Profiles", desc: "Save and restore different looks" },
+        { id: "launcher", icon: "󰍉", label: "Launcher", desc: "Application order and learning" },
+        { id: "system", icon: "󰒓", label: "System", desc: "Brightness, power, network and notifications" },
+        { id: "displays", icon: Icons.monitor, label: "Screens", desc: "Placement, resolution and scale" },
+        { id: "audio",  icon: "󰕾", label: "Sound", desc: "Volume and PipeWire devices" },
+        { id: "bt",     icon: "󰂯", label: "Bluetooth", desc: "Radio, saved devices and discovery" },
+        { id: "keys",   icon: "󰌌", label: "Shortcuts", desc: "Live map of Hyprland keys" },
+        { id: "about",  icon: "󰋼", label: "About", desc: "Hardware, software and shell paths" }
     ]
     property string section: "look"
     property bool actionArmed: false
@@ -26,7 +27,7 @@ Scope {
     readonly property int totalHits: look.matchCount + system.matchCount + audio.matchCount
         + bt.matchCount + keys.matchCount + about.matchCount + profiles.matchCount + launcher.matchCount
         + displays.matchCount
-    readonly property string actionConfirmHint: I18n.tr("Vuelve a pulsar «Confirmar» para restablecer todos los ajustes de Apariencia.")
+    readonly property string actionConfirmHint: "Press “Confirm” again to reset every Appearance setting."
 
     function sectionInfo(id) {
         for (let i = 0; i < root.sections.length; i++)
@@ -117,7 +118,7 @@ Scope {
     Timer {
         id: grabFocus
         interval: 90
-        onTriggered: Hyprland.dispatch('hl.dsp.focus({ window = "title:Ajustes" })')
+        onTriggered: Hyprland.dispatch('hl.dsp.focus({ window = "title:Settings" })')
     }
 
     property bool grabArmed: false
@@ -132,7 +133,7 @@ Scope {
     FloatingWindow {
         id: win
         visible: ShellState.settingsOpen
-        title: "Ajustes"
+        title: "Settings"
         implicitWidth: 900
         implicitHeight: 620
         minimumSize.width: 780
@@ -197,7 +198,7 @@ Scope {
 
                         Text {
                             Layout.leftMargin: 8
-                            text: I18n.tr("Ajustes")
+                            text: "Settings"
                             color: Colors.label
                             font.family: Appearance.fontUI
                             font.pixelSize: 19
@@ -261,7 +262,7 @@ Scope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         x: 2
                                         visible: search.text.length === 0
-                                        text: I18n.tr("Buscar en Ajustes")
+                                        text: "Search Settings"
                                         color: Colors.label3
                                         font.family: Appearance.fontUI
                                         font.pixelSize: Appearance.fsS
@@ -290,9 +291,9 @@ Scope {
                             Layout.leftMargin: 9
                             Layout.bottomMargin: 4
                             visible: root.searching
-                            text: root.totalHits === 0 ? I18n.tr("Sin coincidencias")
-                                : (root.totalHits === 1 ? I18n.tr("{0} resultado", root.totalHits)
-                                                        : I18n.tr("{0} resultados", root.totalHits))
+                            text: root.totalHits === 0 ? "No matches"
+                                : (root.totalHits === 1 ? EnglishText.format("{0} result", root.totalHits)
+                                                        : EnglishText.format("{0} results", root.totalHits))
                             color: root.totalHits === 0 ? Colors.warn : Colors.label3
                             font.family: Appearance.fontUI
                             font.pixelSize: Appearance.fsXS
@@ -380,7 +381,7 @@ Scope {
                             Layout.bottomMargin: 16
                             spacing: 3
                             Text {
-                                text: I18n.tr("Ctrl+F  buscar  ·  Esc  cerrar")
+                                text: "Ctrl+F  search  ·  Esc  close"
                                 color: Colors.label3
                                 font.family: Appearance.fontUI
                                 font.pixelSize: Appearance.fsXXS
@@ -438,9 +439,9 @@ Scope {
                                     Layout.fillWidth: true
                                     readonly property int hits: root.sectionHits(root.section)
                                     text: root.searching
-                                        ? (root.totalHits === 0 ? I18n.tr("Sin coincidencias en todos los ajustes")
-                                            : (hits === 1 ? I18n.tr("{0} resultado en esta sección", hits)
-                                                          : I18n.tr("{0} resultados en esta sección", hits)))
+                                        ? (root.totalHits === 0 ? "No matches anywhere in Settings"
+                                            : (hits === 1 ? EnglishText.format("{0} result in this section", hits)
+                                                          : EnglishText.format("{0} results in this section", hits)))
                                         : root.sectionInfo(root.section).desc
                                     color: root.totalHits === 0 && root.searching ? Colors.warn : Colors.label2
                                     elide: Text.ElideRight
@@ -453,7 +454,7 @@ Scope {
                                 readonly property var sec: content.current
                                 visible: !root.searching && sec
                                     && sec.actionText !== undefined && sec.actionText.length > 0
-                                text: visible ? (root.actionArmed ? I18n.tr("Confirmar") : sec.actionText) : ""
+                                text: visible ? (root.actionArmed ? "Confirm" : sec.actionText) : ""
                                 danger: visible && sec.actionDanger === true
                                 onClicked: root.runSectionAction(sec)
                             }
@@ -476,8 +477,8 @@ Scope {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onEntered: ShellState.settingsHint = I18n.tr("Cerrar Ajustes · Ctrl+W")
-                                    onExited: if (ShellState.settingsHint === I18n.tr("Cerrar Ajustes · Ctrl+W")) ShellState.settingsHint = ""
+                                    onEntered: ShellState.settingsHint = "Close Settings · Ctrl+W"
+                                    onExited: if (ShellState.settingsHint === "Close Settings · Ctrl+W") ShellState.settingsHint = ""
                                     onClicked: ShellState.settingsOpen = false
                                 }
                             }
@@ -500,8 +501,8 @@ Scope {
                         current: "notch"
                         tabs: [
                             { id: "notch", label: "Notch" },
-                            { id: "bar", label: I18n.tr("Barra") },
-                            { id: "type", label: I18n.tr("Tipografía") },
+                            { id: "bar", label: "Bar" },
+                            { id: "type", label: "Typeface" },
                             { id: "wallpapers", label: "Wallpapers" },
                         ]
                         onPicked: function (id) { current = id; look.contentY = 0; }
@@ -547,7 +548,7 @@ Scope {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: I18n.tr("No hay ajustes para «{0}»", ShellState.settingsQuery.trim())
+                                text: EnglishText.format("No settings match “{0}”", ShellState.settingsQuery.trim())
                                 color: Colors.label
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
@@ -559,7 +560,7 @@ Scope {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: I18n.tr("Prueba otra palabra o pulsa Esc para limpiar la búsqueda.")
+                                text: "Try another word, or press Esc to clear the search."
                                 color: Colors.label2
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap

@@ -9,7 +9,6 @@ import "AppearanceProfiles.js" as Profiles
 Singleton {
     id: root
 
-    property alias language: opts.language
 
     property alias energyOnAC: opts.energyOnAC
     property alias energyOnBattery: opts.energyOnBattery
@@ -50,13 +49,13 @@ Singleton {
     function appearanceSnapshot() { return Profiles.snapshot(root); }
 
     function uniqueName(label, exceptId) {
-        const usados = opts.appearanceProfiles
+        const usedNames = opts.appearanceProfiles
             .filter(p => p.id !== exceptId)
             .map(p => String(p.name || "").trim().toLowerCase());
-        if (usados.indexOf(label.toLowerCase()) < 0) return label;
+        if (usedNames.indexOf(label.toLowerCase()) < 0) return label;
         for (let n = 2; n < 1000; n++) {
             const probe = (label + " " + n).slice(0, 48);
-            if (usados.indexOf(probe.toLowerCase()) < 0) return probe;
+            if (usedNames.indexOf(probe.toLowerCase()) < 0) return probe;
         }
         return label;
     }
@@ -103,7 +102,7 @@ Singleton {
     property alias fontUI: opts.fontUI
     property alias clockSize: opts.clockSize
 
-    readonly property var fontChoices: ["Liberation Sans", "CaskaydiaCove Nerd Font", "Iosevka Nerd Font", "JetBrainsMono Nerd Font"]
+    readonly property var fontChoices: ["Liberation Sans", "Nunito", "Open Sans", "CaskaydiaCove Nerd Font", "Iosevka Nerd Font", "JetBrainsMono Nerd Font"]
 
     property bool loaded: false
     function save() { if (root.loaded) saver.restart(); }
@@ -136,7 +135,6 @@ Singleton {
         JsonAdapter {
             id: opts
 
-            property string language: "en"
 
             property string energyOnAC: "performance"
             property string energyOnBattery: "power-saver"

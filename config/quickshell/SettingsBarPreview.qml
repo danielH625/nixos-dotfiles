@@ -70,7 +70,7 @@ Item {
             }
             Text {
                 visible: root.values.showAppName && !root.compact
-                text: I18n.tr("Ajustes")
+                text: "Settings"
                 color: Colors.label
                 font { family: Appearance.fontUI; pixelSize: Appearance.fsXS }
             }
@@ -174,7 +174,7 @@ Item {
         Text {
             anchors { left: parent.left; bottom: parent.bottom; margins: 12 }
             visible: !root.compact
-            text: I18n.tr("Vista previa · los cambios se aplican al instante")
+            text: "Preview · changes apply immediately"
             // Fixed white on purpose, not `Colors.label`: what lies behind is
             // the dimmed wallpaper, not the theme's surface, so the theme's ink
             // guarantees nothing here. With the dimming behind it, white does.

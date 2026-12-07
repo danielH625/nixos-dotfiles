@@ -1,0 +1,16 @@
+{
+  "au optronics 0x208d": {
+    "step": 0,
+    "reason": "",
+    "saved": "",
+    "since": "2026-11-25T12:49:07.111585014-05:00",
+    "gentle_wake": true
+  },
+  "lg electronics lg ultragear+ 306ntaba9664": {
+    "step": 0,
+    "reason": "",
+    "saved": "",
+    "since": "2026-11-25T12:49:00.117838995-05:00",
+    "gentle_wake": true
+  }
+}

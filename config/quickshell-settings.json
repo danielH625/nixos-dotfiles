@@ -1,10 +1,10 @@
 {
     "appearanceProfiles": [
     ],
-    "bandH": 30,
+    "bandH": 35,
     "batteryAllowIdle": true,
     "browserMedia": true,
-    "clockSize": 19,
+    "clockSize": 18,
     "dimOnSaver": true,
     "displays": {
     },
@@ -13,15 +13,14 @@
     "favApps": [
     ],
     "flare": 13,
-    "fontUI": "Liberation Sans",
+    "fontUI": "Nunito",
     "hoverDelay": 152,
     "hoverPreview": true,
     "idleW": 130,
     "islandGap": 4,
-    "language": "en",
     "learnLauncher": true,
     "notchColor": "theme",
-    "notchStyle": "notch",
+    "notchStyle": "island",
     "reserveSpace": true,
     "roundMax": 30,
     "saverBrightness": 40,

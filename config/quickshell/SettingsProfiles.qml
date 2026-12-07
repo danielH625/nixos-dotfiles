@@ -1,6 +1,7 @@
 // Named appearance snapshots inspired by Impasto's settings/ProfilesPart.qml.
 // https://github.com/andreumassanet/impasto — GPL-3.0.
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 import "AppearanceProfiles.js" as Profiles
@@ -8,7 +9,7 @@ import "AppearanceProfiles.js" as Profiles
 Flickable {
     id: root
     property string note: "Profiles save the shell layout, bar and typography."
-    readonly property bool matches: ShellState.settingsMatch(I18n.tr("Perfiles"), root.note)
+    readonly property bool matches: ShellState.settingsMatch("Profiles", root.note)
     readonly property int matchCount: (root.matches ? 1 : 0) + filtered.length
     readonly property var filtered: Config.appearanceProfiles.filter(p =>
         root.matches || ShellState.settingsMatch(p.name, root.note))
@@ -32,7 +33,7 @@ Flickable {
         spacing: 12
 
         SettingsControls.Note_ {
-            text: I18n.tr("Guarda tu apariencia actual y recupérala cuando quieras. El idioma, los favoritos y el fondo de pantalla se mantienen.")
+            text: "Save your current appearance and restore it whenever you like. Favourites and wallpaper stay the same."
         }
         RowLayout {
             Layout.fillWidth: true
@@ -40,7 +41,7 @@ Flickable {
             TextField {
                 id: name
                 Layout.fillWidth: true
-                placeholderText: I18n.tr("Nombre del perfil")
+                placeholderText: "Profile name"
                 maximumLength: 48
                 color: Colors.label
                 placeholderTextColor: Colors.label4
@@ -51,11 +52,11 @@ Flickable {
             }
             SettingsControls.Btn_ {
                 id: save
-                text: I18n.tr("Guardar actual")
+                text: "Save current"
                 enabled: name.text.trim().length > 0
                 opacity: enabled ? 1 : 0.45
                 onClicked: {
-                    if (Config.saveProfile(name.text)) { name.clear(); root.status = I18n.tr("Perfil guardado"); }
+                    if (Config.saveProfile(name.text)) { name.clear(); root.status = "Profile saved"; }
                 }
             }
         }
@@ -71,7 +72,7 @@ Flickable {
         }
         SettingsControls.Note_ {
             visible: Config.appearanceProfiles.length === 0
-            text: I18n.tr("Aún no hay perfiles. Ponle un nombre a tu apariencia para guardar el primero.")
+            text: "No profiles yet. Name your current appearance to save the first one."
         }
         Repeater {
             model: root.filtered
@@ -155,28 +156,28 @@ Flickable {
                             }
                         }
                         SettingsControls.Btn_ {
-                            text: I18n.tr("Aplicar")
+                            text: "Apply"
                             enabled: !!card.validValues
                             onClicked: {
                                 if (Config.applyProfile(card.modelData.values))
-                                    root.status = I18n.tr("Perfil aplicado: {0}", card.modelData.name);
+                                    root.status = EnglishText.format("Profile applied: {0}", card.modelData.name);
                             }
                         }
                     }
                     RowLayout {
                         Layout.fillWidth: true
                         SettingsControls.Btn_ {
-                            text: root.confirming === "update:" + card.modelData.id ? I18n.tr("Confirmar") : I18n.tr("Actualizar con el aspecto actual")
+                            text: root.confirming === "update:" + card.modelData.id ? "Confirm" : "Update with current appearance"
                             onClicked: {
                                 if (root.confirm("update:" + card.modelData.id)) {
                                     Config.changeProfile(card.modelData.id, card.modelData.name, true);
-                                    root.status = I18n.tr("Perfil actualizado");
+                                    root.status = "Profile updated";
                                 }
                             }
                         }
                         Item { Layout.fillWidth: true }
                         SettingsControls.Btn_ {
-                            text: root.confirming === "delete:" + card.modelData.id ? I18n.tr("Confirmar") : I18n.tr("Eliminar")
+                            text: root.confirming === "delete:" + card.modelData.id ? "Confirm" : "Delete"
                             danger: true
                             onClicked: if (root.confirm("delete:" + card.modelData.id)) Config.removeProfile(card.modelData.id)
                         }

@@ -9,13 +9,14 @@
 // in the rice's JSON: they are system state and ShellState reads them.
 import Quickshell
 import QtQuick
+import "EnglishText.js" as EnglishText
 import QtQuick.Controls
 import QtQuick.Layouts
 
 Flickable {
     id: root
 
-    property string note: I18n.tr("Los perfiles de energía se recuerdan para batería y cargador.")
+    property string note: "Power profiles are remembered for battery and mains power."
     readonly property int matchCount: cScreen.visibleRows + cPower.visibleRows + cProfiles.visibleRows
         + cNet.visibleRows + cNotif.visibleRows + cTerm.visibleRows
 
@@ -35,12 +36,12 @@ Flickable {
         // ─────────────────── screen ───────────────────
         SettingsControls.Card_ {
             id: cScreen
-            title: I18n.tr("Pantalla")
+            title: "Display"
 
             SettingsControls.Row_ {
                 shown: ShellState.bright >= 0
-                label: I18n.tr("Brillo")
-                hint: I18n.tr("El mismo brillo que las teclas de función, y con el mismo OSD en el notch.")
+                label: "Brightness"
+                hint: "The same brightness as the function keys, with the same OSD in the notch."
                 SettingsControls.Slider_ {
                     value: Math.max(0, ShellState.bright); from: 0; to: 100; suffix: " %"
                     onMoved: function (v) { ShellState.setBrightness(v); }
@@ -57,10 +58,10 @@ Flickable {
         // ─────────────────── power ───────────────────
         SettingsControls.Card_ {
             id: cPower
-            title: I18n.tr("Energía")
+            title: "Power"
 
             // On a tower there is no /sys/class/power_supply/BAT*, so `batt`
-            // is -1 and this row said "sin batería" (no battery) forever.
+            // is -1 and this row said "no battery" forever.
             // Reporting something that cannot exist on that machine is not
             // honesty, it is a gap with text in it: the three rows below were
             // already hidden for the same reason and this one was left alone
@@ -68,25 +69,25 @@ Flickable {
             // because Caffeine and the rest are still there.
             SettingsControls.Row_ {
                 shown: ShellState.batt >= 0
-                label: I18n.tr("Batería")
-                hint: I18n.tr("Carga actual según el kernel, la misma que enseña el notch.")
+                label: "Battery"
+                hint: "Current charge according to the kernel, the same one the notch shows."
                 SettingsControls.Val_ {
-                    text: I18n.tr("{0} % · {1}", ShellState.batt,
-                                  ShellState.ac ? I18n.tr("con cargador") : I18n.tr("con batería"))
+                    text: EnglishText.format("{0} % · {1}", ShellState.batt,
+                                  ShellState.ac ? "plugged in" : "on battery")
                     color: ShellState.batt < 15 && !ShellState.ac ? Colors.crit : Colors.label2
                 }
             }
 
             SettingsControls.Row_ {
                 shown: ShellState.battHealth >= 0 || ShellState.battCycles >= 0
-                label: I18n.tr("Salud")
-                hint: I18n.tr("Capacidad máxima actual frente a la capacidad de fábrica, según UPower. Los ciclos vienen directamente del contador de la batería.")
+                label: "Health"
+                hint: "Current maximum capacity against the factory capacity, according to UPower. The cycles come straight from the battery's own counter."
                 SettingsControls.Val_ {
                     text: {
-                        const salud = ShellState.battHealth >= 0
-                                    ? ShellState.battHealth.toFixed(0) + " %" : I18n.tr("sin dato");
+                        const healthText = ShellState.battHealth >= 0
+                                    ? ShellState.battHealth.toFixed(0) + " %" : "no data";
                         return ShellState.battCycles >= 0
-                             ? I18n.tr("{0} · {1} ciclos", salud, ShellState.battCycles) : salud;
+                             ? EnglishText.format("{0} · {1} cycles", healthText, ShellState.battCycles) : healthText;
                     }
                     color: ShellState.battHealth >= 0 && ShellState.battHealth < 60 ? Colors.crit
                         : ShellState.battHealth >= 0 && ShellState.battHealth < 80 ? Colors.warn : Colors.label2
@@ -95,11 +96,11 @@ Flickable {
 
             SettingsControls.Row_ {
                 shown: ShellState.battFullWh > 0
-                label: I18n.tr("Capacidad")
-                hint: I18n.tr("Energía que admite cargada al máximo frente al diseño original. Se muestra en vatios-hora, no es el porcentaje de carga de ahora.")
+                label: "Capacity"
+                hint: "Energy it holds when fully charged against the original design. Shown in watt-hours; it is not the charge percentage right now."
                 SettingsControls.Val_ {
                     text: ShellState.battDesignWh > 0
-                        ? I18n.tr("{0} de {1}", ShellState.fmtWh(ShellState.battFullWh),
+                        ? EnglishText.format("{0} of {1}", ShellState.fmtWh(ShellState.battFullWh),
                                   ShellState.fmtWh(ShellState.battDesignWh))
                         : ShellState.fmtWh(ShellState.battFullWh)
                 }
@@ -107,8 +108,8 @@ Flickable {
 
             SettingsControls.Row_ {
                 shown: ShellState.batt >= 0
-                label: I18n.tr("Autonomía")
-                hint: I18n.tr("Estimación de UPower según el consumo reciente. Puede tardar unos minutos en estabilizarse después de enchufar, desenchufar o despertar el equipo.")
+                label: "Time left"
+                hint: "UPower's estimate from recent consumption. It can take a few minutes to settle after plugging in, unplugging or waking the machine."
                 SettingsControls.Val_ {
                     text: ShellState.battEstimateText
                         + (ShellState.battRateW > 0.05 ? " · " + ShellState.battRateW.toFixed(1) + " W" : "")
@@ -116,8 +117,8 @@ Flickable {
             }
 
             SettingsControls.Row_ {
-                label: I18n.tr("Cafeína")
-                hint: I18n.tr("Impide apagar la pantalla y suspender por inactividad. El ajuste Permitir reposo con batería la desactiva al desenchufar; puedes volver a activarla manualmente.")
+                label: "Caffeine"
+                hint: "Prevents turning off the screen and sleeping when idle. Allow idle sleep on battery disables it when unplugging; you can enable it again manually."
                 SettingsControls.Switch_ {
                     checked: ShellState.caffeine
                     onToggled: function (v) { ShellState.caffeine = v; }
@@ -139,12 +140,12 @@ Flickable {
         // ─────────────────── network ───────────────────
         SettingsControls.Card_ {
             id: cNet
-            title: I18n.tr("Red")
+            title: "Network"
 
             SettingsControls.Row_ {
                 shown: ShellState.hasWifi
-                label: I18n.tr("Wi-Fi")
-                hint: I18n.tr("Enciende o apaga la radio wifi (NetworkManager).")
+                label: "Wi-Fi"
+                hint: "Turns the wifi radio on or off (NetworkManager)."
                 SettingsControls.Switch_ {
                     checked: ShellState.wifiOn
                     onToggled: function (v) { ShellState.setWifi(v); }
@@ -152,12 +153,12 @@ Flickable {
             }
 
             SettingsControls.Action_ {
-                label: I18n.tr("Redes disponibles")
-                hint: I18n.tr("Abre el selector de redes en el notch. Ajustes se cierra para no taparlo.")
+                label: "Available networks"
+                hint: "Opens the network picker in the notch. Settings closes so it does not cover it."
                 icon: Icons.wifi
-                value: ShellState.wiredDev ? I18n.tr("cable")
+                value: ShellState.wiredDev ? "wired"
                      : ShellState.wifiNet ? ShellState.wifiNet.name
-                     : (ShellState.wifiOn || !ShellState.hasWifi) ? I18n.tr("sin conexión") : I18n.tr("apagado")
+                     : (ShellState.wifiOn || !ShellState.hasWifi) ? "not connected" : "off"
                 onTriggered: {
                     ShellState.settingsOpen = false;
                     ShellState.togglePanel("network");
@@ -165,10 +166,10 @@ Flickable {
             }
 
             SettingsControls.Action_ {
-                label: I18n.tr("Perfiles de red")
-                hint: I18n.tr("Gestiona perfiles WPA-Enterprise sin enseñar contraseñas en comandos: identidad, método EAP y certificados se guardan mediante NetworkManager.")
+                label: "Network profiles"
+                hint: "Manages WPA-Enterprise profiles without exposing passwords in commands: identity, EAP method and certificates are stored through NetworkManager."
                 icon: Icons.wifiLock
-                value: I18n.tr("EAP y certificados")
+                value: "EAP and certificates"
                 onTriggered: ShellState.openNetworkProfiles()
             }
         }
@@ -176,11 +177,11 @@ Flickable {
         // ─────────────────── notifications ───────────────────
         SettingsControls.Card_ {
             id: cNotif
-            title: I18n.tr("Notificaciones")
+            title: "Notifications"
 
             SettingsControls.Row_ {
-                label: I18n.tr("No molestar")
-                hint: I18n.tr("Las notificaciones siguen llegando y quedan en el centro de control, pero el notch no las anuncia.")
+                label: "Do not disturb"
+                hint: "Notifications still arrive and stay in the Control Centre, but the notch does not announce them."
                 SettingsControls.Switch_ {
                     checked: ShellState.dnd
                     onToggled: function (v) { ShellState.dnd = v; }
@@ -188,11 +189,11 @@ Flickable {
             }
 
             SettingsControls.Action_ {
-                label: I18n.tr("Vaciar la bandeja")
-                hint: I18n.tr("Descarta todas las notificaciones guardadas.")
+                label: "Clear all"
+                hint: "Discards every saved notification."
                 icon: Icons.bell
-                value: ShellState.notifCount === 0 ? I18n.tr("vacía")
-                     : I18n.tr("{0} sin leer", ShellState.notifCount)
+                value: ShellState.notifCount === 0 ? "empty"
+                     : EnglishText.format("{0} unread", ShellState.notifCount)
                 onTriggered: ShellState.clearNotifs()
             }
         }
@@ -205,7 +206,7 @@ Flickable {
             visible: ShellState.settingsQuery.length > 0
                      && !cScreen.visible && !cPower.visible && !cNet.visible
                      && !cNotif.visible && !cTerm.visible
-            text: I18n.tr("Ningún ajuste de Sistema coincide con «{0}».", ShellState.settingsQuery)
+            text: EnglishText.format("No System setting matches “{0}”.", ShellState.settingsQuery)
         }
     }
 }

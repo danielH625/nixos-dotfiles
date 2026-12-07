@@ -1,6 +1,6 @@
 // Appearance snapshots inspired by Impasto's ProfileService.
 // https://github.com/andreumassanet/impasto — GPL-3.0.
-// Only appearance crosses profiles; language, favourites and device state stay put.
+// Only appearance crosses profiles; favourites and device state stay put.
 .pragma library
 
 var limits = {

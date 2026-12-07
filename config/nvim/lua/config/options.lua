@@ -21,12 +21,12 @@ vim.opt.wrap = false -- do not wrap lines by default
 vim.opt.scrolloff = 10 -- keep 10 lines above/below cursor
 vim.opt.sidescrolloff = 10 -- keep 10 lines to left/right of cursor
 
-vim.opt.tabstop = 2 -- tabwidth
-vim.opt.shiftwidth = 2 -- indent width
-vim.opt.softtabstop = 2 -- soft tab stop not tabs on tab/backspace
-vim.opt.expandtab = true -- use spaces instead of tabs
-vim.opt.smartindent = true -- smart auto-indent
-vim.opt.autoindent = true -- copy indent from current line
+vim.opt.tabstop = 4 -- Display tabs as 4 spaces
+vim.opt.shiftwidth = 4 -- Use 4 spaces for indentation
+vim.opt.softtabstop = 4 -- Insert/delete 4 spaces when editing
+vim.opt.expandtab = true -- Insert spaces instead of tabs
+vim.opt.smartindent = true
+vim.opt.autoindent = true
 
 vim.opt.ignorecase = true -- case insensitive search
 vim.opt.smartcase = true -- case sensitive if uppercase in string

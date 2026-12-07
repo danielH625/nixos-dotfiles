@@ -213,6 +213,7 @@ Item {
         font.family: root.theme.fontFamily
         font.pixelSize: root.theme.clockSize + (finalSize - root.theme.clockSize) * root.progress
         font.weight: Font.DemiBold
+        opacity: 1 - 0.15 * root.progress
         font.features: ({ "tnum": 1 })
         renderType: Text.CurveRendering
     }

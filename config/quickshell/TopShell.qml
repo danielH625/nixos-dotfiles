@@ -27,12 +27,12 @@ Scope {
 
     property bool shown: true
 
-    readonly property var panelesConTeclado: ["launcher", "power", "network", "bluetooth",
+    readonly property var keyboardPanels: ["launcher", "power", "network", "bluetooth",
                                               "overview", "system", "calendar"]
-    readonly property bool pideTeclado: root.panelesConTeclado.indexOf(ShellState.panel) >= 0
+    readonly property bool wantsKeyboard: root.keyboardPanels.indexOf(ShellState.panel) >= 0
 
     property bool grabArmed: false
-    property int _tecladoPrevio: -1
+    property int _previousKeyboardState: -1
     Timer { id: grabArm; interval: 400; onTriggered: root.grabArmed = true }
     Connections {
         target: ShellState
@@ -40,15 +40,15 @@ Scope {
             if (ShellState.panel === "") {
                 root.grabArmed = false;
                 grabArm.stop();
-                root._tecladoPrevio = -1;
+                root._previousKeyboardState = -1;
                 return;
             }
-            const teclado = root.pideTeclado ? 1 : 0;
-            if (teclado !== root._tecladoPrevio) {
+            const keyboardRequested = root.wantsKeyboard ? 1 : 0;
+            if (keyboardRequested !== root._previousKeyboardState) {
                 root.grabArmed = false;
                 grabArm.restart();
             }
-            root._tecladoPrevio = teclado;
+            root._previousKeyboardState = keyboardRequested;
         }
     }
 
@@ -156,7 +156,7 @@ Scope {
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.namespace: "quickshell:bar"
-            WlrLayershell.keyboardFocus: (win.primary && root.pideTeclado)
+            WlrLayershell.keyboardFocus: (win.primary && root.wantsKeyboard)
                 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             mask: win.fsHidden ? nothing : shellRegion
@@ -448,6 +448,15 @@ Scope {
                                 }
                             }
                         }
+                    }
+
+                    BarItem {
+                        icon: "󰒃"
+                        visible: ProtonVpn.connected
+                        label: ""
+                        iconColor: Colors.blue
+                        active: ShellState.panel === "network"
+                        onClicked: ShellState.togglePanel("network")
                     }
 
                     BarItem {
